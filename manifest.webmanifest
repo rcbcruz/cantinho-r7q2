@@ -24,5 +24,51 @@
       "purpose": "maskable"
     }
   ],
-  "id": "./"
+  "id": "./",
+  "shortcuts": [
+    {
+      "name": "Tomei o AC",
+      "short_name": "Tomei o AC",
+      "url": "./?a=tomar",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Compartilhar localização",
+      "short_name": "Localização",
+      "url": "./?a=local",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Registrar o dia",
+      "short_name": "Registrar",
+      "url": "./?a=registrar",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Pedir pro Rorô",
+      "short_name": "Pedir",
+      "url": "./?a=pedir",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
 }

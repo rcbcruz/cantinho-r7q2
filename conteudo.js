@@ -40,3 +40,14 @@ const CARTAS = [
   { id:'sono', quando:'sem sono', texto:'Ainda acordada, é?\nLarga o celular um pouquinho (depois de ler isso, claro), respira fundo e pensa em alguma coisa boa que a gente já viveu junto.\nEu tô torcendo pra você ter um sono gostoso e sonhar comigo. Boa noite, meu amor.' },
   { id:'amor', quando:'em dúvida do meu amor', texto:'Muito.\nMais do que cabe nesse app, mais do que eu consigo explicar.\nVocê faz meus dias serem melhores só por existir neles.\nObrigado por ser você.' }
 ];
+
+/* Pedidos que ela manda pro Rorô com um toque (ele pode trocar no painel) */
+const PEDIDOS = [
+  '🍫 Quero chocolatinho', '🍦 Quero sorvete', '🤗 Quero um abraço', '📞 Me liga?',
+  '💋 Te mandei um beijo', '🥺 Tô com saudade', '🍕 Bora pedir comida?', '🎬 Bora ver um filme?'
+];
+/* Carinhos rápidos que o Rorô manda pra ela pelo painel */
+const CARINHOS = [
+  '💚 Pensando em você', '☀️ Bom dia, linda', '🌙 Boa noite, dorme bem', '💧 Bebe água, hein!',
+  '💊 Já tomou o AC?', '🍫 Tô levando chocolatinho pra você', '🤗 Queria te dar um abraço agora'
+];

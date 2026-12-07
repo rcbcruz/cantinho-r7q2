@@ -9,6 +9,7 @@
 
 const PERMITIDOS = ['dayane', 'teste'];
 const ORIGENS = ['https://rcbcruz.github.io', 'http://localhost:8766'];
+const CONTENT_PADRAO = { recados: [], cartas: [], especial: {}, pedidos: [], carinhos: [], encontro: null };
 
 export default {
   async fetch(req, env, ctx) {
@@ -166,8 +167,57 @@ async function rotear(req, env, ctx) {
 
   /* conteúdo do Rorô (recados e cartinhas) */
   if (p === '/api/content' && m === 'GET') {
+    const s = await sessao(req, env);
+    const [c, carinho] = await Promise.all([kvGet(env, 'content', CONTENT_PADRAO), kvGet(env, 'carinho:' + s.u)]);
+    return json({ ...CONTENT_PADRAO, ...c, carinho });
+  }
+
+  /* pedidos/carinhos dela pro Rorô (ex.: "quero chocolatinho") */
+  if (p === '/api/carinho' && m === 'POST') {
+    const s = await sessao(req, env, 'user');
+    const { texto, nome } = await corpo(req);
+    if (!texto) falha('Mensagem vazia.');
+    const t = String(texto).slice(0, 120), n = String(nome || 'Day').slice(0, 30);
+    const feed = await kvGet(env, 'feed:' + s.u, []);
+    feed.unshift({ texto: `${n}: ${t}`, tipo: 'carinho', u: s.u, at: Date.now() });
+    await kvPut(env, 'feed:' + s.u, feed.slice(0, 60));
+    const n2 = await enviarPara(env, 'admin', { title: `${n} ♡`, body: t, url: './admin.html', tag: 'carinho' + Date.now() });
+    return json({ ok: true, enviados: n2 });
+  }
+
+  /* álbum de vocês dois */
+  if (p === '/api/fotos' && m === 'GET') {
     await sessao(req, env);
-    return json(await kvGet(env, 'content', { recados: [], cartas: [], especial: {} }));
+    return json(await kvGet(env, 'fotos', []));
+  }
+  if (p.startsWith('/api/foto/') && m === 'GET') {
+    await sessao(req, env);
+    const id = p.split('/').pop().replace(/[^a-z0-9]/gi, '');
+    const f = await env.DB.get('foto:' + id);
+    if (!f) falha('Foto não encontrada.', 404);
+    return json({ img: f });
+  }
+  if (p === '/api/fotos' && m === 'POST') {
+    const s = await sessao(req, env);
+    const { img, thumb, legenda, data } = await corpo(req);
+    if (!/^data:image\/(jpeg|webp|png);base64,/.test(img || '') || !/^data:image\//.test(thumb || '')) falha('Imagem inválida.');
+    if (img.length > 900000 || thumb.length > 40000) falha('Foto grande demais.');
+    const lista = await kvGet(env, 'fotos', []);
+    if (lista.length >= 300) falha('O álbum está cheio (300 fotos). Apague algumas.');
+    const id = aleatorio(8), de = s.role === 'admin' ? 'roro' : s.u;
+    await env.DB.put('foto:' + id, img);
+    lista.unshift({ id, thumb, legenda: String(legenda || '').slice(0, 140), data: /^\d{4}-\d{2}-\d{2}$/.test(data || '') ? data : null, de, at: Date.now() });
+    await kvPut(env, 'fotos', lista);
+    const aviso = { title: '📸 Foto nova no álbum', body: legenda ? String(legenda).slice(0, 80) : 'Abre pra ver', url: de === 'roro' ? './' : './admin.html' };
+    ctx.waitUntil(de === 'roro' ? Promise.all(PERMITIDOS.map(u => enviarPara(env, u, aviso))) : enviarPara(env, 'admin', aviso));
+    return json({ ok: true, id });
+  }
+  if (p === '/api/fotos/apagar' && m === 'POST') {
+    await sessao(req, env);
+    const { id } = await corpo(req);
+    const lista = (await kvGet(env, 'fotos', [])).filter(f => f.id !== id);
+    await kvPut(env, 'fotos', lista); await env.DB.delete('foto:' + String(id).replace(/[^a-z0-9]/gi, ''));
+    return json({ ok: true });
   }
 
   /* notificações: inscrever este aparelho */
@@ -208,7 +258,7 @@ async function rotear(req, env, ctx) {
     await sessao(req, env, 'admin');
     const u = url.searchParams.get('u') === 'teste' ? 'teste' : 'dayane';
     const [shared, feed, conta, content, loc, logs, ...cs] = await Promise.all([
-      kvGet(env, 'shared:' + u), kvGet(env, 'feed:' + u, []), env.DB.get('user:' + u), kvGet(env, 'content', { recados: [], cartas: [], especial: {} }),
+      kvGet(env, 'shared:' + u), kvGet(env, 'feed:' + u, []), env.DB.get('user:' + u), kvGet(env, 'content', CONTENT_PADRAO),
       kvGet(env, 'loc:' + u), kvGet(env, 'logs', []), ...PERMITIDOS.map(x => kvGet(env, 'user:' + x))
     ]);
     const contas = PERMITIDOS.map((x, i) => ({ u: x, criada: cs[i] ? cs[i].criada : null, ultimoLogin: cs[i] ? cs[i].ultimoLogin || null : null }));
@@ -216,28 +266,42 @@ async function rotear(req, env, ctx) {
   }
   if (p === '/api/admin/content' && m === 'PUT') {
     await sessao(req, env, 'admin');
-    const { recados, cartas, especial } = await corpo(req);
-    const atual = await kvGet(env, 'content', { recados: [], cartas: [], especial: {} });
+    const { recados, cartas, especial, pedidos, carinhos, encontro } = await corpo(req);
+    const lista = (v, max) => v.map(x => String(x).trim().slice(0, max)).filter(Boolean).slice(0, 40);
+    const atual = await kvGet(env, 'content', CONTENT_PADRAO);
     const novo = {
       recados: Array.isArray(recados) ? recados.map(x => String(x).slice(0, 300)).filter(Boolean).slice(0, 200) : atual.recados,
       cartas: Array.isArray(cartas) ? cartas.slice(0, 30).map((c, i) => ({ id: String(c.id || 'c' + i).slice(0, 30), quando: String(c.quando || '').slice(0, 60), texto: String(c.texto || '').slice(0, 3000) })).filter(c => c.quando && c.texto) : atual.cartas,
-      especial: especial && typeof especial === 'object' ? especial : atual.especial
+      especial: especial && typeof especial === 'object' ? especial : atual.especial,
+      pedidos: Array.isArray(pedidos) ? lista(pedidos, 60) : (atual.pedidos || []),
+      carinhos: Array.isArray(carinhos) ? lista(carinhos, 80) : (atual.carinhos || []),
+      encontro: encontro === null ? null : encontro && /^\d{4}-\d{2}-\d{2}$/.test(encontro.data || '') ? { data: encontro.data, texto: String(encontro.texto || '').slice(0, 80) } : (atual.encontro || null)
     };
     await kvPut(env, 'content', novo);
     return json({ ok: true, content: novo });
+  }
+  if (p === '/api/admin/carinho' && m === 'POST') {
+    await sessao(req, env, 'admin');
+    const { texto, u } = await corpo(req);
+    if (!texto) falha('Mensagem vazia.');
+    const alvo = PERMITIDOS.includes(u) ? u : 'dayane';
+    const c = { texto: String(texto).slice(0, 160), at: Date.now() };
+    await kvPut(env, 'carinho:' + alvo, c);
+    const n = await enviarPara(env, alvo, { title: 'Rorô ♡', body: c.texto, url: './', tag: 'roro' + Date.now() });
+    return json({ ok: true, enviados: n });
   }
   if (p === '/api/admin/reset' && m === 'POST') {
     await sessao(req, env, 'admin');
     const { u } = await corpo(req);
     if (!PERMITIDOS.includes(u)) falha('Usuário inválido.');
-    await Promise.all(['user:', 'data:', 'shared:', 'rem:', 'push:', 'feed:', 'loc:'].map(k => env.DB.delete(k + u)));
+    await Promise.all(['user:', 'data:', 'shared:', 'rem:', 'push:', 'feed:', 'loc:', 'carinho:'].map(k => env.DB.delete(k + u)));
     return json({ ok: true });
   }
   if (p === '/api/admin/recado' && m === 'POST') {
     await sessao(req, env, 'admin');
     const { data, texto, avisar } = await corpo(req);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(data || '')) falha('Data inválida.');
-    const c = await kvGet(env, 'content', { recados: [], cartas: [], especial: {} });
+    const c = await kvGet(env, 'content', CONTENT_PADRAO);
     c.especial = c.especial || {};
     if (texto) c.especial[data] = String(texto).slice(0, 600); else delete c.especial[data];
     // guarda só os últimos 120 dias de recados especiais
@@ -287,6 +351,26 @@ async function cron(env) {
       }
       if (rem.shareAc && atraso >= 120 && atraso < 300 && !sent.admin) {
         marca('admin'); await enviarPara(env, 'admin', { title: 'Day ♡', body: `A ${rem.name || 'Day'} ainda não marcou o AC de hoje.`, url: './admin.html' });
+      }
+    }
+    // cartela acabando: avisa 3 dias e 1 dia antes de começar a próxima (às 10h)
+    if (rem.ac && rem.start && rem.active && min >= 10 * 60 && min < 13 * 60 && !sent.cartela) {
+      const ciclo = rem.active + (rem.pause || 0), d = Math.round((Date.parse(data) - Date.parse(rem.start)) / 864e5);
+      if (d >= 0) {
+        const falta = ciclo - (d % ciclo);
+        if (falta === 3 || falta === 1) {
+          marca('cartela');
+          await enviarPara(env, u, { title: '💊 Cartela nova chegando', body: falta === 1 ? 'Amanhã começa a cartela nova. Já tem uma em casa?' : 'Em 3 dias começa a cartela nova. Lembra de comprar!', url: './' });
+        }
+      }
+    }
+    // lembrete de água (se ela ligou): das 9h às 21h, no intervalo que ela escolheu
+    if (rem.aguaInt && min >= 9 * 60 && min <= 21 * 60) {
+      const bebeu = rem.aguaDate === data ? (rem.aguaHoje || 0) : 0;
+      const ult = sent.aguaMin ?? -999;
+      if (bebeu < 8 && min - ult >= rem.aguaInt && min >= 9 * 60 + (ult < 0 ? 60 : 0)) {
+        sent.aguaMin = min; mudou = true;
+        await enviarPara(env, u, { title: '💧 Hora de um copinho d\'água', body: `${bebeu} de 8 copos hoje. Toca aqui pra marcar.`, url: './', tag: 'agua' });
       }
     }
     if (content.especial && content.especial[data] && min >= 9 * 60 && min < 12 * 60 && !sent.recado) {

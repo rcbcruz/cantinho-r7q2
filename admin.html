@@ -123,6 +123,17 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .contas b{display:block}
 .contas small,.logs small{color:var(--ink2);font-size:13px;display:block}
 .logs .q{flex:1}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chips2 button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:10px 14px;font-size:15px;font-weight:600;cursor:pointer}
+.chips2 button:active{transform:scale(.95)}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.album button{aspect-ratio:1;border:none;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:var(--line)}
+.album img{width:100%;height:100%;object-fit:cover;display:block}
+.album .add{display:grid;place-items:center;font-size:28px;color:var(--ink2);border:2px dashed var(--line);background:none}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.modal .box{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 18px calc(var(--bot) + 18px);max-height:90vh;overflow:auto}
+.modal img.big{width:100%;border-radius:14px;display:block;background:var(--line);min-height:160px}
+.tabs button{max-width:120px}
 </style>
 </head>
 <body>
@@ -156,9 +167,12 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
     <button data-t="hoje" onclick="aba('hoje')"><span>💚</span>Day hoje</button>
     <button data-t="recados" onclick="aba('recados')"><span>💌</span>Recados</button>
     <button data-t="cartas" onclick="aba('cartas')"><span>✉️</span>Cartinhas</button>
+    <button data-t="fotos" onclick="aba('fotos')"><span>📸</span>Fotos</button>
     <button data-t="logs" onclick="aba('logs')"><span>🗒️</span>Logs</button>
   </nav>
 </div>
+<div class="modal hide" id="modal" onclick="if(event.target===this)fecharModal()"><div class="box" id="modalBox"></div></div>
+<input type="file" id="fotoInput" accept="image/*" class="hide" onchange="escolheuFoto(this)">
 <div class="toast" id="toast"></div>
 
 <script src="conteudo.js"></script>
@@ -241,7 +255,7 @@ function aba(t){
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   const v = document.getElementById('view');
   if (!D){ v.innerHTML = '<div class="empty">Carregando…</div>'; return; }
-  v.innerHTML = t === 'hoje' ? vHoje() : t === 'recados' ? vRecados() : t === 'logs' ? vLogs() : vCartas();
+  v.innerHTML = t === 'hoje' ? vHoje() : t === 'recados' ? vRecados() : t === 'logs' ? vLogs() : t === 'fotos' ? vFotos() : vCartas();
   window.scrollTo(0,0);
 }
 const notifOk = () => 'Notification' in window && Notification.permission === 'granted' && LS.get('roro-push');
@@ -278,6 +292,11 @@ function vHoje(){
       <button class="${QUEM==='teste'?'on':''}" onclick="trocar('teste')">Teste</button></div>
       <button class="btn sec" style="width:auto;margin:0;padding:10px 14px" onclick="atualizar()">↻ Atualizar</button></div>
     ${cartaoLoc()}
+    <h2>Mandar um carinho</h2>
+    <div class="chips2">${carinhosAtivos().map(c => `<button onclick="mandarCarinho(this.textContent)">${esc(c)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:10px"><input id="carLivre" maxlength="160" placeholder="Ou escreva o seu…" onkeydown="if(event.key==='Enter'&&this.value.trim())mandarCarinho(this.value.trim())">
+      <button class="btn pri" style="flex:none;width:auto;margin:0;padding:13px 16px" onclick="const v=document.getElementById('carLivre').value.trim(); if(v) mandarCarinho(v)">Enviar</button></div>
+    <h2>Como ela está</h2>
     ${tiles}
     <h2>Notificações</h2>
     <div class="card notif"><span class="em">🔔</span><div><b>${notifOk() ? 'Ligadas neste celular' : 'Receber avisos'}</b>
@@ -294,6 +313,14 @@ async function atualizar(){ await carregar(); aba(ABA); toast('Atualizado'); }
 async function resetar(){
   if (!confirm(`Isso apaga a conta e todos os registros da ${QUEM === 'dayane' ? 'Dayane' : 'conta teste'} no servidor, pra ela poder criar de novo. Continuar?`)) return;
   try { await api('/api/admin/reset', { method:'POST', body:{ u: QUEM } }); toast('Cadastro liberado'); atualizar(); } catch(e){ toast(e.message); }
+}
+
+/* ---------- carinhos ---------- */
+const carinhosAtivos = () => (D.content && D.content.carinhos && D.content.carinhos.length) ? D.content.carinhos : CARINHOS;
+const pedidosAtivos = () => (D.content && D.content.pedidos && D.content.pedidos.length) ? D.content.pedidos : PEDIDOS;
+async function mandarCarinho(t){
+  try { const r = await api('/api/admin/carinho', { method:'POST', body:{ texto:t, u:QUEM } }); toast(r.enviados ? 'Carinho entregue 💚' : 'Salvo! Ela vê quando abrir o app'); const i = document.getElementById('carLivre'); if (i) i.value = ''; }
+  catch(e){ toast(e.message); }
 }
 
 /* ---------- localização ---------- */
@@ -313,6 +340,55 @@ function cartaoLoc(){
   </div>`;
 }
 setInterval(() => { if (D && D.loc && ABA === 'hoje' && !document.hidden) carregar().then(() => aba('hoje')); }, 30000);
+
+/* ---------- fotos ---------- */
+let FOTOS = null;
+function vFotos(){
+  if (FOTOS === null){ api('/api/fotos').then(f => { FOTOS = f; if (ABA === 'fotos') aba('fotos'); }).catch(e => toast(e.message)); }
+  const f = FOTOS || [];
+  return `<h1>Nossos momentos</h1>
+    <div class="sub" style="margin-top:6px">Álbum que aparece pra ela na aba Nós. Ela recebe aviso quando você adiciona uma foto.</div>
+    <div class="album"><button class="add" onclick="document.getElementById('fotoInput').click()" aria-label="Adicionar">＋</button>
+      ${f.map(x => `<button onclick="verFoto('${x.id}')"><img src="${x.thumb}" alt=""></button>`).join('')}</div>
+    ${FOTOS === null ? '<div class="empty">Carregando…</div>' : !f.length ? '<div class="empty">Nenhuma foto ainda.</div>' : ''}`;
+}
+function abrirModal(h){ document.getElementById('modalBox').innerHTML = h; document.getElementById('modal').classList.remove('hide'); }
+function fecharModal(){ document.getElementById('modal').classList.add('hide'); }
+function carregarImg(file){ return new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = URL.createObjectURL(file); }); }
+function reduzir(img, max, q){ const r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); }
+let fotoNova = null;
+async function escolheuFoto(inp){
+  const f = inp.files[0]; inp.value = ''; if (!f) return;
+  try {
+    const img = await carregarImg(f);
+    let full = reduzir(img, 1280, .8); if (full.length > 880000) full = reduzir(img, 1024, .7);
+    let th = reduzir(img, 260, .6); if (th.length > 38000) th = reduzir(img, 180, .5);
+    fotoNova = { img: full, thumb: th };
+    abrirModal(`<h2 style="margin-top:0">Nova foto</h2><img class="big" src="${full}" alt="">
+      <label for="fLeg">Legenda</label><input id="fLeg" maxlength="140" placeholder="Ex.: nosso primeiro sorvete 🍦">
+      <label for="fData">Quando foi</label><input id="fData" type="date" value="${hojeK()}" max="${hojeK()}">
+      <button class="btn pri" id="btnFoto" onclick="enviarFoto()">Guardar no álbum</button><button class="btn sec" onclick="fecharModal()">Cancelar</button>`);
+  } catch(e){ toast('Não deu pra abrir essa foto'); }
+}
+async function enviarFoto(){
+  const b = document.getElementById('btnFoto'); b.disabled = true; b.textContent = 'Enviando…';
+  try { await api('/api/fotos', { method:'POST', body:{ ...fotoNova, legenda: document.getElementById('fLeg').value.trim(), data: document.getElementById('fData').value } });
+    fecharModal(); FOTOS = null; aba('fotos'); toast('Foto guardada 📸'); }
+  catch(e){ toast(e.message); b.disabled = false; b.textContent = 'Guardar no álbum'; }
+}
+async function verFoto(id){
+  const x = (FOTOS || []).find(f => f.id === id); if (!x) return;
+  const [y,m,d] = (x.data || '').split('-');
+  abrirModal(`<img class="big" id="fg" src="${x.thumb}" alt="">${x.legenda ? `<p style="font-family:var(--hand);font-size:24px;margin:10px 2px 0">${esc(x.legenda)}</p>` : ''}
+    <div class="hint">${x.data ? `${d}/${m}/${y}` : ''} · ${x.de === 'roro' ? 'você adicionou' : 'ela adicionou'}</div>
+    <button class="btn sec" onclick="fecharModal()">Fechar</button><button class="btn dng" onclick="apagarFoto('${id}')">Apagar foto</button>`);
+  try { const r = await api('/api/foto/' + id); const el = document.getElementById('fg'); if (el) el.src = r.img; } catch(e){}
+}
+async function apagarFoto(id){
+  if (!confirm('Apagar esta foto do álbum?')) return;
+  try { await api('/api/fotos/apagar', { method:'POST', body:{ id } }); fecharModal(); FOTOS = null; aba('fotos'); } catch(e){ toast(e.message); }
+}
 
 /* ---------- logs ---------- */
 function vLogs(){
@@ -347,6 +423,19 @@ function vRecados(){
     <div class="hint">Se for pra outro dia, ela recebe o aviso às 9h desse dia.</div>
     <button class="btn pri" onclick="enviarRecado()">💌 Salvar recado</button>
     ${futuros.length ? `<h2>Programados</h2><div class="card prog">${futuros.map(k => `<div class="it"><span class="d">${fmtData(k)}</span><span style="flex:1">${esc(esp[k])}</span><button class="x" onclick="apagarRecado('${k}')" aria-label="Apagar">×</button></div>`).join('')}</div>` : ''}
+    <h2>Próximo encontro</h2>
+    <div class="sub">Aparece no app dela: "Faltam X dias pra gente se ver". No dia, vira "É hoje! 💚".</div>
+    <label for="eData">Data</label><input id="eData" type="date" value="${(c.encontro && c.encontro.data) || ''}" min="${hojeK()}">
+    <label for="eTexto">Texto (opcional)</label><input id="eTexto" maxlength="80" value="${esc((c.encontro && c.encontro.texto) || '')}" placeholder="Ex.: cinema e pipoca 🍿">
+    <div class="row"><button class="btn pri" onclick="salvarEncontro()">Salvar encontro</button>${c.encontro ? '<button class="btn sec" onclick="salvarEncontro(true)">Tirar</button>' : ''}</div>
+    <h2>Pedidos dela</h2>
+    <div class="sub">Botões que ela toca pra te pedir algo (você recebe na hora). Um por linha. Coloque o que você sabe que ela gosta.</div>
+    <textarea id="pLista" style="min-height:170px;margin-top:10px">${esc(pedidosAtivos().join('\n'))}</textarea>
+    <button class="btn pri" onclick="salvarListas('pedidos','pLista')">Salvar pedidos</button>
+    <h2>Seus carinhos rápidos</h2>
+    <div class="sub">Os botões de "Mandar um carinho" na tela Day hoje. Um por linha.</div>
+    <textarea id="cLista" style="min-height:150px;margin-top:10px">${esc(carinhosAtivos().join('\n'))}</textarea>
+    <button class="btn pri" onclick="salvarListas('carinhos','cLista')">Salvar carinhos</button>
     <h2>Recados do dia a dia</h2>
     <div class="sub">Um por linha. O app mostra um diferente por dia, em rodízio.</div>
     <textarea id="rLista" style="min-height:260px;margin-top:10px">${esc(lista)}</textarea>
@@ -361,6 +450,16 @@ async function enviarRecado(){
   } catch(e){ toast(e.message); }
 }
 async function apagarRecado(k){ try { await api('/api/admin/recado', { method:'POST', body:{ data:k, texto:'' } }); await carregar(); aba('recados'); } catch(e){ toast(e.message); } }
+async function salvarEncontro(tirar){
+  const data = document.getElementById('eData').value;
+  if (!tirar && !data) return toast('Escolha a data');
+  try { await api('/api/admin/content', { method:'PUT', body:{ encontro: tirar ? null : { data, texto: document.getElementById('eTexto').value.trim() } } }); toast(tirar ? 'Encontro removido' : 'Encontro salvo 💚'); await carregar(); aba('recados'); }
+  catch(e){ toast(e.message); }
+}
+async function salvarListas(campo, id){
+  const v = document.getElementById(id).value.split('\n').map(x => x.trim()).filter(Boolean);
+  try { await api('/api/admin/content', { method:'PUT', body:{ [campo]: v } }); toast('Salvo'); await carregar(); } catch(e){ toast(e.message); }
+}
 async function salvarLista(){
   const recados = document.getElementById('rLista').value.split('\n').map(x => x.trim()).filter(Boolean);
   try { await api('/api/admin/content', { method:'PUT', body:{ recados } }); toast('Recados salvos'); await carregar(); } catch(e){ toast(e.message); }

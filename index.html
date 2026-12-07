@@ -579,6 +579,46 @@ main{padding-bottom:calc(var(--bot) + 100px)}
 html.escuro .sosopt.on{background:#4A2329}
 html.escuro .durs button.on{color:#F7B3BC}
 
+/* ---- carinho, pedidos, encontro, cartela ---- */
+.roro{display:flex;gap:12px;align-items:center;margin-top:16px;background:var(--paper);border-radius:20px;padding:14px 16px;border-left:5px solid var(--coral)}
+.roro .em{font-size:26px}
+.roro div{flex:1}
+.roro b{display:block;font-family:var(--hand);font-size:25px;font-weight:700;line-height:1.1}
+.roro small{color:var(--plum2);font-size:13px}
+.roro button{border:none;background:none;color:var(--plum3);font-size:20px;cursor:pointer}
+.encontro{margin-top:16px;border-radius:22px;padding:18px;background:linear-gradient(120deg,var(--coral),#F28CA0);color:#fff;display:flex;align-items:center;gap:14px}
+.encontro .n{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.encontro div{flex:1}
+.encontro b{display:block;font-size:17px}
+.encontro small{opacity:.9}
+.encontro .sapo{width:70px}
+.aviso{display:flex;gap:12px;align-items:center;margin-top:14px;background:var(--paper);border-radius:18px;padding:14px 16px}
+.aviso .em{font-size:26px}
+.aviso div{flex:1}
+.aviso small{color:var(--plum2)}
+.pedidos{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pedidos button{border:1.5px solid var(--line);background:var(--paper);color:var(--plum);border-radius:99px;padding:10px 14px;font-size:15px;font-weight:600;cursor:pointer;transition:transform .15s}
+.pedidos button:active{transform:scale(.94);background:var(--coral-soft)}
+/* ---- álbum ---- */
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.album button{aspect-ratio:1;border:none;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:var(--f2);position:relative}
+.album img{width:100%;height:100%;object-fit:cover;display:block}
+.album .add{display:grid;place-items:center;font-size:28px;color:var(--plum2);border:2px dashed var(--line);background:none}
+.foto{width:100%;border-radius:14px;display:block;margin-top:6px;background:var(--f2);min-height:200px}
+.polaroid{background:#fff;padding:10px 10px 14px;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.15);transform:rotate(-1deg)}
+.polaroid p{font-family:var(--hand);font-size:24px;color:#1F3A2B;margin:10px 4px 0;line-height:1.1}
+.polaroid small{color:#7B8A80;margin-left:4px}
+/* ---- resumo do mês ---- */
+.mes{background:var(--paper);border-radius:20px;padding:16px;margin-top:12px}
+.mes h4{margin:0 0 10px;font-size:16px}
+.barras{display:flex;align-items:flex-end;gap:2px;height:70px}
+.barras i{flex:1;background:#7EC4DB;border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.barras i.z{background:var(--line)}
+.humores{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:20px}
+.humores span{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--f1);font-size:18px;position:relative}
+.humores span small{position:absolute;top:1px;left:4px;font-size:9px;color:var(--plum3)}
+.ins{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:15px}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -689,6 +729,9 @@ html.escuro .durs button.on{color:#F7B3BC}
 
 <div class="scrim" id="locScrim" style="z-index:55" onclick="fecharLocal()"></div>
 <div class="sheet tall" id="locSheet" role="dialog" aria-label="Compartilhar localização"></div>
+<div class="scrim" id="gScrim" style="z-index:55" onclick="fecharFolha()"></div>
+<div class="sheet tall" id="gSheet" role="dialog"></div>
+<input type="file" id="fotoInput" accept="image/*" class="hide" onchange="escolheuFoto(this)">
 <div id="stories" class="hide"></div>
 <div class="toast" id="toast"></div>
 
@@ -806,7 +849,8 @@ function lembrete(){
   const M = S.modules;
   return { ac: !!(M.ac && S.start), time: S.time, tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
     active: S.active, pause: S.pause, start: S.start, takenDate: S.taken[hojeK()] ? hojeK() : null,
-    name: S.name, shareAc: !!(S.share && S.share.ac) };
+    name: S.name, shareAc: !!(S.share && S.share.ac),
+    aguaInt: S.modules.agua ? (S.aguaInt || 0) : 0, aguaHoje: S.water[hojeK()] || 0, aguaDate: hojeK() };
 }
 
 /* notificações */
@@ -1035,7 +1079,8 @@ function viewCiclo(){
     </div>
     <div class="hint">${comAC
       ? 'Com o AC, a previsão usa a semana de pausa da cartela. O sangramento da pausa costuma ser mais leve que uma menstruação.'
-      : 'A previsão melhora conforme você registra mais ciclos.'} Toque em qualquer dia pra registrar.</div>`;
+      : 'A previsão melhora conforme você registra mais ciclos.'} Toque em qualquer dia pra registrar.</div>
+    ${resumoMes()}`;
 }
 function mudarMes(n){
   const [y, m] = mesCal.split('-').map(Number), d = new Date(y, m-1+n, 1);
@@ -1113,6 +1158,11 @@ function viewNos(){
   const envs = cartasAtivas().map(c => `<button class="env ${S.opened[c.id]?'open':''}" onclick="abrirCarta('${c.id}')">
       <span class="seal">${S.opened[c.id] ? '✓' : '♥'}</span><span class="t">${c.quando}</span></button>`).join('');
   return `${hero}
+    ${cartaoEncontro()}
+    <div class="sec"><h3>Pedir pro Rorô</h3></div>
+    <div class="pedidos">${pedidosAtivos().map(p => `<button onclick="pedir(this.textContent)">${esc(p)}</button>`).join('')}
+      <button onclick="abrirPedidos()">✏️ Escrever…</button></div>
+    ${secaoAlbum()}
     <div class="sec"><h3>Abra quando estiver…</h3></div>
     <div class="envs">${envs}</div>
     <button class="btn coral" style="margin-top:22px" onclick="zap('Oi amor, tô com saudade 💗')">💬 Chamar o Rorô</button>
@@ -1145,6 +1195,7 @@ function cartaoAgua(){
 function agua(i){
   const k = hojeK(), n = S.water[k] || 0;
   S.water[k] = n === i + 1 ? i : i + 1; gravar();
+  if (S.aguaInt){ clearTimeout(syncT); syncT = setTimeout(sincronizar, 800); }
   if (S.water[k] === 8 && n < 8){ coracoes(); toast('Meta de água batida!'); }
   render();
 }
@@ -1423,12 +1474,16 @@ function viewHoje(){
       <div class="hello">${saud}, ${esc(S.name)}</div>
       <div class="date">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</div>
     </div><button class="mascote" onclick="cutucarSapo(this)" aria-label="Sapinho">${sapo(estadoSapo(), { pad:false })}</button></div>
+    ${cartaoCarinho()}
+    ${cartaoEncontro()}
     ${cartaoSemana()}
     ${M.ac ? cartaoNotif() : ''}
     ${M.ac ? `<div class="foil">${hero}<svg class="lily" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50 L58 6 A44 44 0 1 1 42 6 Z" fill="#4FAF6E"/><path d="M50 50 L58 6 A44 44 0 1 1 42 6 Z" fill="none" stroke="#2F8F57" stroke-width="2"/><g stroke="#2F8F57" stroke-width="1.6" opacity=".55"><path d="M50 50 L20 20M50 50 L10 55M50 50 L25 85M50 50 L60 93M50 50 L88 75M50 50 L90 35"/></g></svg></div>${alerta}` : ''}
     ${M.ciclo ? cartaoCiclo() : ''}
+    ${cartaoCartela()}
     ${M.agua ? cartaoAgua() : ''}
     ${stats.length ? `<div class="stats" style="${stats.length===1?'grid-template-columns:1fr':''}">${stats.join('')}</div>` : ''}
+    ${cartaoPedidos()}
     ${M.tarefas ? `<div class="sec"><h3>Meu dia</h3><button onclick="ir('lista','dia')">${dia.length ? 'Ver lista' : 'Adicionar'}</button></div>${lista}` : ''}
     <div class="note">
       <div class="lbl">${especial ? 'Recado especial de hoje 💌' : 'Recado do dia'}</div>
@@ -1553,6 +1608,7 @@ function montarForm(alvo, ajustes){
         <div class="hint">Não sabe? Deixe 28 e 5. O app aprende com o que você registrar.</div>
       </div>
     </div>
+    ${ajustes ? blocoAgua() : ''}
     ${ajustes ? `
     <div class="fsec">O que o Rorô pode ver</div>
     <div class="form">${SHARE_OPTS.map(([k,em,t,sub]) => `<label class="switch"><span class="em">${em}</span><span><b>${t}</b><small>${sub}</small></span>
@@ -1736,6 +1792,180 @@ function retomarLocal(){
   const l = locAtivo();
   if (l){ vigiarLocal(); pegarPosicao().then(p => enviarPosicao(p)).catch(() => {}); }
   barraLocal();
+}
+
+/* ---------- folha genérica ---------- */
+function abrirFolha(html){ const f = document.getElementById('gSheet'); f.innerHTML = '<div class="grab"></div>' + html; f.classList.add('on'); document.getElementById('gScrim').classList.add('on'); }
+function fecharFolha(){ document.getElementById('gSheet').classList.remove('on'); document.getElementById('gScrim').classList.remove('on'); }
+
+/* ---------- pedidos pro Rorô e carinho dele ---------- */
+const pedidosAtivos = () => { const c = CONTEUDO || LS.get('day-content'); return c && c.pedidos && c.pedidos.length ? c.pedidos : PEDIDOS; };
+async function pedir(txt){
+  if (navigator.vibrate) navigator.vibrate(20);
+  try {
+    await api('/api/carinho', { method:'POST', body:{ texto: txt, nome: S.name } });
+    fecharFolha(); toast('Enviado pro Rorô 💌');
+    const m = document.querySelector('.mascote'); if (m) linguada(m.querySelector('svg'), { hx: 6, hy: 86 });
+  } catch(e){ toast(e.message); }
+}
+function abrirPedidos(){
+  abrirFolha(`<h3>Pedir pro Rorô</h3><div class="date">Toque e ele recebe na hora.</div>
+    <div class="pedidos" style="margin-top:14px">${pedidosAtivos().map(p => `<button onclick="pedir(this.textContent)">${esc(p)}</button>`).join('')}</div>
+    <div class="form" style="padding:0;margin:0;background:none"><label for="pedidoLivre">Ou escreva</label>
+      <input id="pedidoLivre" maxlength="120" placeholder="Ex.: passa aqui depois?" onkeydown="if(event.key==='Enter'&&this.value.trim())pedir(this.value.trim())"></div>
+    <button class="btn coral" onclick="const v=document.getElementById('pedidoLivre').value.trim(); if(v) pedir(v)">Enviar</button>`);
+}
+function cartaoPedidos(){
+  if (!S.modules.nos) return '';
+  return `<div class="sec"><h3>Pedir pro Rorô</h3><button onclick="abrirPedidos()">Ver todos</button></div>
+    <div class="pedidos">${pedidosAtivos().slice(0, 4).map(p => `<button onclick="pedir(this.textContent)">${esc(p)}</button>`).join('')}</div>`;
+}
+function cartaoCarinho(){
+  const c = (CONTEUDO || LS.get('day-content') || {}).carinho;
+  if (!c || Date.now() - c.at > 24 * 3600e3 || LS.get('day-carinho-visto:' + USER) === c.at) return '';
+  const min = Math.round((Date.now() - c.at) / 60000);
+  const quando = min < 1 ? 'agora' : min < 60 ? `há ${min} min` : `há ${Math.round(min/60)} h`;
+  return `<div class="roro"><span class="em">💌</span><div><small>Rorô mandou · ${quando}</small><b>${esc(c.texto)}</b></div>
+    <button onclick="LS.set('day-carinho-visto:'+USER, ${c.at}); render()" aria-label="Dispensar">×</button></div>`;
+}
+
+/* ---------- encontro e cartela ---------- */
+function cartaoEncontro(){
+  const e = (CONTEUDO || LS.get('day-content') || {}).encontro;
+  if (!e || !e.data) return '';
+  const d = difDias(hojeK(), e.data);
+  if (d < 0) return '';
+  if (d === 0) return `<div class="encontro">${sapo('festa', { pad:false })}<div><b>É hoje! 💚</b><small>${esc(e.texto || 'Dia de ver o Rorô')}</small></div></div>`;
+  return `<div class="encontro"><span class="n">${d}</span><div><b>${d === 1 ? 'dia' : 'dias'} pra gente se ver</b><small>${esc(e.texto || fmtCurta(e.data))}</small></div></div>`;
+}
+function diasProximaCartela(){
+  if (!S.modules.ac || !S.start) return null;
+  const ciclo = S.active + S.pause, d = difDias(S.start, hojeK());
+  if (d < 0) return null;
+  return ciclo - (d % ciclo);
+}
+function cartaoCartela(){
+  const f = diasProximaCartela();
+  if (f == null || f > 3) return '';
+  return `<div class="aviso"><span class="em">💊</span><div><b>${f === 1 ? 'Amanhã começa a cartela nova' : `Cartela nova em ${f} dias`}</b><br><small>Já tem uma em casa? Se não, passa na farmácia 😉</small></div></div>`;
+}
+
+/* ---------- álbum ---------- */
+let FOTOS = null;
+async function carregarFotos(){ try { FOTOS = await api('/api/fotos'); } catch(e){ FOTOS = FOTOS || []; } if (cur.view === 'nos') render(); }
+function secaoAlbum(){
+  if (FOTOS === null){ carregarFotos(); }
+  const f = FOTOS || [];
+  return `<div class="sec"><h3>Nossos momentos</h3>${f.length ? `<button onclick="document.getElementById('fotoInput').click()">Adicionar</button>` : ''}</div>
+    <div class="album">
+      <button class="add" onclick="document.getElementById('fotoInput').click()" aria-label="Adicionar foto">＋</button>
+      ${f.map(x => `<button onclick="verFoto('${x.id}')" aria-label="${esc(x.legenda || 'Foto')}"><img src="${x.thumb}" alt=""></button>`).join('')}
+    </div>
+    ${!f.length ? '<div class="hint">Guarde aqui as fotos de vocês. O Rorô também pode adicionar pelo painel dele.</div>' : ''}`;
+}
+function carregarImg(file){
+  return new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = URL.createObjectURL(file); });
+}
+function reduzir(img, max, q){
+  const r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+let fotoNova = null;
+async function escolheuFoto(inp){
+  const f = inp.files[0]; inp.value = ''; if (!f) return;
+  try {
+    const img = await carregarImg(f);
+    let full = reduzir(img, 1280, .8); if (full.length > 880000) full = reduzir(img, 1024, .7);
+    let th = reduzir(img, 260, .6); if (th.length > 38000) th = reduzir(img, 180, .5);
+    fotoNova = { img: full, thumb: th };
+    abrirFolha(`<h3>Nova foto</h3><img class="foto" src="${full}" alt="">
+      <div class="form" style="padding:0;margin:0;background:none">
+        <label for="fLeg">Legenda</label><input id="fLeg" maxlength="140" placeholder="Ex.: nosso primeiro sorvete 🍦">
+        <label for="fData">Quando foi</label><input id="fData" type="date" value="${hojeK()}" max="${hojeK()}"></div>
+      <button class="btn coral" id="btnFoto" onclick="enviarFoto()">Guardar no álbum</button>`);
+  } catch(e){ toast('Não deu pra abrir essa foto'); }
+}
+async function enviarFoto(){
+  const b = document.getElementById('btnFoto'); b.disabled = true; b.textContent = 'Enviando…';
+  try {
+    await api('/api/fotos', { method:'POST', body:{ ...fotoNova, legenda: document.getElementById('fLeg').value.trim(), data: document.getElementById('fData').value } });
+    fotoNova = null; fecharFolha(); toast('Foto guardada 📸'); coracoes(); FOTOS = null; render();
+  } catch(e){ toast(e.message); b.disabled = false; b.textContent = 'Guardar no álbum'; }
+}
+async function verFoto(id){
+  const x = (FOTOS || []).find(f => f.id === id); if (!x) return;
+  const dt = x.data ? deChave(x.data).toLocaleDateString('pt-BR', { day:'numeric', month:'long', year:'numeric' }) : '';
+  abrirFolha(`<div class="polaroid"><img class="foto" id="fotoGrande" src="${x.thumb}" alt="" style="margin:0;border-radius:2px">
+      ${x.legenda ? `<p>${esc(x.legenda)}</p>` : ''}<small>${dt}${x.de === 'roro' ? ' · do Rorô' : ''}</small></div>
+    <button class="btn sec2" onclick="fecharFolha()">Fechar</button>
+    <button class="btn dng" onclick="apagarFoto('${id}')">Apagar foto</button>`);
+  try { const r = await api('/api/foto/' + id); const el = document.getElementById('fotoGrande'); if (el) el.src = r.img; } catch(e){}
+}
+async function apagarFoto(id){
+  if (!confirm('Apagar esta foto do álbum?')) return;
+  try { await api('/api/fotos/apagar', { method:'POST', body:{ id } }); fecharFolha(); FOTOS = null; render(); toast('Foto apagada'); } catch(e){ toast(e.message); }
+}
+
+/* ---------- resumo do mês (tela Ciclo) ---------- */
+const EMO = { Feliz:'😊', Calma:'😌', Sensível:'🥺', Irritada:'😤', Ansiosa:'😰', Triste:'😢', Carinhosa:'🥰' };
+function resumoMes(){
+  const [y, mo] = mesCal.split('-').map(Number), nd = new Date(y, mo, 0).getDate(), M = S.modules;
+  const dias = []; for (let d = 1; d <= nd; d++) dias.push(`${y}-${pad(mo)}-${pad(d)}`);
+  const hoje = hojeK(), passados = dias.filter(k => difDias(k, hoje) >= 0);
+  let h = '';
+  // humor
+  const comHumor = passados.filter(k => (S.log[k]?.mood || []).length);
+  if (comHumor.length){
+    const off = new Date(y, mo - 1, 1).getDay();
+    let g = ''; for (let i = 0; i < off; i++) g += '<span style="background:none"></span>';
+    dias.forEach((k, i) => { const m = (S.log[k]?.mood || [])[0]; g += `<span>${m ? EMO[m] || '•' : ''}<small>${i+1}</small></span>`; });
+    h += `<div class="mes"><h4>Humor do mês</h4><div class="humores">${g}</div></div>`;
+  }
+  // água
+  if (M.agua){
+    const v = dias.map(k => S.water[k] || 0), tot = v.reduce((a,b) => a+b, 0);
+    if (tot) h += `<div class="mes"><h4>Água · ${tot} copos no mês</h4><div class="barras">${v.map(n => `<i class="${n?'':'z'}" style="height:${Math.min(100, n / 8 * 100)}%"></i>`).join('')}</div></div>`;
+  }
+  // sintomas + padrão
+  const cont = {}; passados.forEach(k => (S.log[k]?.sym || []).forEach(x => cont[x] = (cont[x] || 0) + 1));
+  const top = Object.entries(cont).sort((a,b) => b[1] - a[1]).slice(0, 3);
+  if (top.length){
+    let ins = '';
+    const st = inicios();
+    const porDia = {};
+    Object.keys(S.log).filter(k => (S.log[k].sym || []).includes('Cólica')).forEach(k => {
+      const ini = st.filter(x => x <= k).pop(); if (!ini) return;
+      const n = difDias(ini, k) + 1; if (n >= 1 && n <= 10) porDia[n] = (porDia[n] || 0) + 1;
+    });
+    const pico = Object.entries(porDia).sort((a,b) => b[1] - a[1])[0];
+    if (pico && pico[1] >= 2) ins = `<div class="ins"><span>💡</span><span>A cólica costuma aparecer no <b>${pico[0]}º dia</b> do sangramento.</span></div>`;
+    h += `<div class="mes"><h4>Sintomas do mês</h4>${top.map(([x, n]) => `<div class="rowi" style="padding:8px 0"><span>${esc(x)}</span><b>${n} ${n===1?'dia':'dias'}</b></div>`).join('')}${ins}</div>`;
+  }
+  return h ? `<div class="sec"><h3>Resumo do mês</h3></div>${h}` : '';
+}
+
+/* ---------- lembrete de água ---------- */
+function blocoAgua(){
+  if (!S.modules.agua) return '';
+  const v = S.aguaInt || 0;
+  return `<div class="fsec">Lembrete de água</div>
+    <div class="form" style="padding-bottom:16px"><div class="temas">
+      ${[[0,'Desligado'],[120,'A cada 2h'],[180,'A cada 3h']].map(([n,t]) => `<button class="${v===n?'on':''}" onclick="S.aguaInt=${n};gravar();sincronizar();render()">${t}</button>`).join('')}
+    </div><div class="hint">Entre 9h e 21h, só enquanto você não bater os 8 copos. Precisa das notificações ligadas.</div></div>`;
+}
+
+/* ---------- atalhos do ícone ---------- */
+function acaoAtalho(){
+  const a = new URLSearchParams(location.search).get('a'); if (!a) return;
+  history.replaceState(null, '', location.pathname);
+  setTimeout(() => {
+    if (a === 'tomar'){ ir('hoje'); const b = document.querySelector('.bubble.ring'); if (b) tomei(); else toast('O AC de hoje já está marcado ✓'); }
+    else if (a === 'local') abrirLocal();
+    else if (a === 'registrar') abrirRegistro(hojeK());
+    else if (a === 'pedir') abrirPedidos();
+  }, 500);
 }
 
 /* ---------- resumo da semana ---------- */
@@ -2145,6 +2375,7 @@ function esqueci(){
 /* ---------- início ---------- */
 function abrirApp(){
   setTimeout(retomarLocal, 300);
+  acaoAtalho();
   document.getElementById('onb').classList.add('hide');
   document.getElementById('app').classList.remove('hide');
   ir('hoje');
