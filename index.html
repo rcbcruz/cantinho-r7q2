@@ -428,6 +428,7 @@ const RECADOS = [
   'Vai lá e arrasa. Depois me conta tudo.',
   'Te amo hoje, amanhã e em todos os dias do calendário.'
 ];
+const ZAP_RORO = '5511944825808';
 /* Cartinhas "Abra quando…" — edite os textos como quiser, Rorô */
 const CARTAS = [
   { id:'saudade', quando:'com saudade', texto:'Oi, meu amor.\nSe você abriu essa, é porque tá com saudade. Eu também tô, pode ter certeza.\nFecha os olhos e imagina meu abraço bem apertado. Logo logo ele vem de verdade.\nEnquanto isso, me chama. Eu adoro quando você me chama.' },
@@ -702,49 +703,15 @@ function fecharRegistro(){
 }
 
 /* ---------- nós ---------- */
-function juntos(){
-  if (!S.together) return null;
-  const hoje = hojeK(), dias = difDias(S.together, hoje);
-  if (dias < 0) return null;
-  const a = deChave(S.together), h = deChave(hoje);
-  let meses = (h.getFullYear() - a.getFullYear()) * 12 + (h.getMonth() - a.getMonth());
-  if (h.getDate() < a.getDate()) meses--;
-  const anos = Math.floor(meses / 12), m = meses % 12;
-  const ref = new Date(a.getFullYear(), a.getMonth() + meses, 1);
-  ref.setDate(Math.min(a.getDate(), new Date(ref.getFullYear(), ref.getMonth()+1, 0).getDate()));
-  const d = difDias(chave(ref), hoje);
-  const prox = new Date(a.getFullYear(), a.getMonth() + meses + 1, 1);
-  prox.setDate(Math.min(a.getDate(), new Date(prox.getFullYear(), prox.getMonth()+1, 0).getDate()));
-  const falta = difDias(hoje, chave(prox));
-  const festa = dias > 0 && d === 0 ? (m === 0 && anos > 0 ? 'ano' : 'mes') : null;
-  return { dias, anos, meses: m, d, falta, totalMeses: meses, festa, proxMes: meses + 1 };
-}
-function textoJuntos(j){
-  const p = [];
-  if (j.anos) p.push(`${j.anos} ${j.anos===1?'ano':'anos'}`);
-  if (j.meses) p.push(`${j.meses} ${j.meses===1?'mês':'meses'}`);
-  if (j.d || !p.length) p.push(`${j.d} ${j.d===1?'dia':'dias'}`);
-  return p.length > 1 ? p.slice(0,-1).join(', ') + ' e ' + p[p.length-1] : p[0];
-}
 function zap(msg){
-  const n = (S.boyPhone || '').replace(/\D/g,'');
-  if (!n) { toast('Coloque o WhatsApp do Rorô em Ajustes'); return; }
-  location.href = `https://wa.me/${n.length <= 11 ? '55' + n : n}?text=${encodeURIComponent(msg)}`;
+  location.href = `https://wa.me/${ZAP_RORO}?text=${encodeURIComponent(msg)}`;
 }
 function viewNos(){
-  const j = juntos();
-  const lily = document.querySelector('#splash .lily, .foil .lily');
-  const hero = j ? `
-    <div class="nosHero">
-      <div class="n">${j.dias}</div>
-      <div class="l">${j.dias===1?'dia':'dias'} juntos</div>
-      <div class="det">${textoJuntos(j)} de nós dois</div>
-      <div class="next">${j.festa ? 'Hoje é dia de comemorar 🎉' : `Faltam ${j.falta} ${j.falta===1?'dia':'dias'} pro ${j.proxMes % 12 === 0 ? `${j.proxMes/12}º aniversário de namoro` : `mêsversário de ${j.proxMes} ${j.proxMes===1?'mês':'meses'}`}`}</div>
-    </div>` : `
+  const hero = `
     <div class="nosHero">
       <div class="n">♡</div>
-      <div class="det">Desde quando vocês estão juntos?</div>
-      <button class="btn coral" style="margin-top:16px" onclick="ir('ajustes')">Colocar a data</button>
+      <div class="det">Um cantinho só nosso</div>
+      <div class="l">Cartinhas pra quando precisar e um atalho pra me chamar</div>
     </div>`;
   const envs = CARTAS.map(c => `<button class="env ${S.opened[c.id]?'open':''}" onclick="abrirCarta('${c.id}')">
       <span class="seal">${S.opened[c.id] ? '✓' : '♥'}</span><span class="t">${c.quando}</span></button>`).join('');
@@ -877,15 +844,12 @@ function viewHoje(){
     : `<div class="tasks"><div class="empty"><b>Nada anotado ainda</b>Anote o que precisa fazer hoje.</div></div>`;
   const recado = RECADOS[difDias('2026-01-01', k) % RECADOS.length];
 
-  const jt = M.nos ? juntos() : null;
   const stats = [];
   if (M.ac) stats.push(`<button class="stat" onclick="ir('cartela')"><b>${seq}</b><span>${seq===1?'dia seguido':'dias seguidos'} sem esquecer</span></button>`);
   if (M.tarefas) stats.push(`<button class="stat" onclick="ir('lista','dia')"><b>${feitas}/${dia.length}</b><span>tarefas de hoje</span></button>`);
   return `
     <div class="hello">${saud}, ${esc(S.name)}</div>
     <div class="date">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</div>
-    ${jt && !jt.festa ? `<button class="together" onclick="ir('nos')">💞 ${jt.dias} dias com o Rorô</button>` : ''}
-    ${jt && jt.festa ? `<div class="party"><b>${jt.festa==='ano' ? `Feliz ${jt.anos}º aniversário de namoro!` : `Feliz mêsversário de ${jt.totalMeses} ${jt.totalMeses===1?'mês':'meses'}!`}</b><span>te amo, seu Rorô</span></div>` : ''}
     ${M.ac ? `<div class="foil">${hero}<svg class="lily" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50 L58 6 A44 44 0 1 1 42 6 Z" fill="#4FAF6E"/><path d="M50 50 L58 6 A44 44 0 1 1 42 6 Z" fill="none" stroke="#2F8F57" stroke-width="2"/><g stroke="#2F8F57" stroke-width="1.6" opacity=".55"><path d="M50 50 L20 20M50 50 L10 55M50 50 L25 85M50 50 L60 93M50 50 L88 75M50 50 L90 35"/></g></svg></div>${alerta}` : ''}
     ${M.ciclo ? cartaoCiclo() : ''}
     ${M.agua ? cartaoAgua() : ''}
@@ -975,7 +939,7 @@ function montarForm(alvo, ajustes){
       ${mod('mAc','💊','Lembrete do AC','Marca o comprimido do dia e avisa no horário', M.ac)}
       ${mod('mCiclo','🩸','Ciclo e sintomas','Menstruação, TPM, humor e previsões', M.ciclo)}
       ${mod('mTar','✅','Tarefas','Listas pra anotar e dar check', M.tarefas)}
-      ${mod('mNos','💞','Nós dois','Tempo juntos e cartinhas do Rorô', M.nos !== false)}
+      ${mod('mNos','💞','Nós dois','Cartinhas do Rorô e atalho pra chamar ele', M.nos !== false)}
       ${mod('mAgua','💧','Água','Marca os copos que bebeu no dia', M.agua !== false)}
     </div>
     <div class="form">
@@ -1014,15 +978,6 @@ function montarForm(alvo, ajustes){
         <div class="hint">Não sabe? Deixe 28 e 5. O app aprende com o que você registrar.</div>
       </div>
     </div>
-    <div id="secNos">
-      <div class="fsec">Nós dois</div>
-      <div class="form">
-        <label for="fTog">Juntos desde</label>
-        <input id="fTog" type="date" value="${s.together || ''}" max="${hojeK()}">
-        <label for="fZap">WhatsApp do Rorô</label>
-        <input id="fZap" type="tel" inputmode="tel" value="${esc(s.boyPhone || '')}" placeholder="(11) 91234-5678">
-      </div>
-    </div>
     <button class="btn pri" onclick="salvar()">${ajustes ? 'Salvar ajustes' : 'Começar'}</button>
     ${ajustes ? `<button class="btn sec2 ${M.ac?'':'hide'}" onclick="baixarAlarme()">⏰ Ativar alarme do AC</button>
       <button class="btn dng" onclick="apagarTudo()">Apagar histórico da cartela</button>` : ''}`;
@@ -1035,7 +990,6 @@ function modsMudou(){
   const ac = document.getElementById('mAc').checked, ci = document.getElementById('mCiclo').checked;
   document.getElementById('secAc').classList.toggle('hide', !ac);
   document.getElementById('secCiclo').classList.toggle('hide', !ci || ac);
-  document.getElementById('secNos').classList.toggle('hide', !document.getElementById('mNos').checked);
 }
 
 function ciclosForm(){
@@ -1072,10 +1026,6 @@ function salvar(){
     S.lastPeriod = document.getElementById('fLast').value || S.lastPeriod || null;
     S.cycleLen = Math.min(45, Math.max(18, +document.getElementById('fCycle').value || 28));
     S.periodLen = Math.min(10, Math.max(1, +document.getElementById('fPer').value || 5));
-  }
-  if (modules.nos){
-    S.together = document.getElementById('fTog').value || S.together || null;
-    S.boyPhone = document.getElementById('fZap').value.trim();
   }
   S.setup = true; migrar(); gravar();
   if (novo){ abrirApp(); } else { toast('Ajustes salvos'); ir('hoje'); }
