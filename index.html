@@ -318,6 +318,32 @@ aside.on{transform:none}
 .cup.f{background:linear-gradient(transparent 22%,#7EC4DB 22%)}
 .cup:active{transform:scale(.92)}
 
+/* entrar / cadastro */
+#auth{min-height:100%;display:flex;flex-direction:column;background:var(--plum)}
+#auth .top{position:relative;overflow:hidden;flex:none;padding:calc(var(--top) + 48px) 24px 70px;text-align:center;color:#fff}
+#auth .top .lily{position:absolute;opacity:.16}
+#auth .top .a1{width:200px;left:-70px;bottom:-40px;transform:rotate(30deg)}
+#auth .top .a2{width:130px;right:-34px;top:20px;transform:rotate(-60deg)}
+#auth .top img{width:92px;height:92px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.25);position:relative}
+#auth .top h1{margin:16px 0 0;font-size:34px;font-weight:800;letter-spacing:-.02em;position:relative}
+#auth .top p{margin:2px 0 0;font-family:var(--hand);font-size:24px;color:#F7B3BC;position:relative}
+#auth .panel{flex:1;background:var(--blush);border-radius:28px 28px 0 0;margin-top:-28px;position:relative;
+  padding:24px 22px calc(var(--bot) + 28px)}
+#auth .inner{max-width:420px;margin:0 auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#DCE9DA;border-radius:14px;padding:4px}
+.seg button{border:none;background:none;padding:11px;border-radius:11px;font-size:15px;font-weight:600;color:var(--plum2);cursor:pointer}
+.seg button.on{background:var(--paper);color:var(--plum);box-shadow:0 2px 8px rgba(31,58,43,.10)}
+.field{position:relative;margin-top:14px}
+.field label{display:block;font-size:14px;color:var(--plum2);margin-bottom:6px}
+.field input{width:100%;padding:15px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font:inherit;color:var(--plum)}
+.field input:focus{border-color:var(--berry);outline:none}
+.field .eye{position:absolute;right:6px;bottom:6px;width:42px;height:40px;border:none;background:none;cursor:pointer;color:var(--plum2);font-size:13px;font-weight:600}
+.err{margin-top:14px;background:#FBDDE0;color:var(--warn);padding:11px 14px;border-radius:12px;font-size:14px}
+.authfoot{text-align:center;margin-top:16px}
+.authfoot button{border:none;background:none;color:var(--plum2);font-size:14px;text-decoration:underline;cursor:pointer;padding:8px}
+.lock{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:13px;color:var(--plum2)}
+.sair{border:none;background:none;color:#A9C7B4;font-size:14px;padding:10px;cursor:pointer;text-align:left}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -331,6 +357,35 @@ aside.on{transform:none}
   <img src="icon-192.png" alt="">
   <h1>Day ♡</h1>
   <p>feito pelo seu Rorô</p>
+</div>
+
+<!-- entrar / cadastro -->
+<div id="auth" class="hide">
+  <div class="top">
+    <svg class="lily a1" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50 L58 6 A44 44 0 1 1 42 6 Z" fill="#4FAF6E"/><path d="M50 50 L58 6 A44 44 0 1 1 42 6 Z" fill="none" stroke="#2F8F57" stroke-width="2"/><g stroke="#2F8F57" stroke-width="1.6" opacity=".55"><path d="M50 50 L20 20M50 50 L10 55M50 50 L25 85M50 50 L60 93M50 50 L88 75M50 50 L90 35"/></g></svg> <svg class="lily a2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50 L58 6 A44 44 0 1 1 42 6 Z" fill="#4FAF6E"/><path d="M50 50 L58 6 A44 44 0 1 1 42 6 Z" fill="none" stroke="#2F8F57" stroke-width="2"/><g stroke="#2F8F57" stroke-width="1.6" opacity=".55"><path d="M50 50 L20 20M50 50 L10 55M50 50 L25 85M50 50 L60 93M50 50 L88 75M50 50 L90 35"/></g></svg>
+    <img src="icon-192.png" alt="">
+    <h1>Day ♡</h1>
+    <p>feito pelo seu Rorô</p>
+  </div>
+  <div class="panel"><div class="inner">
+    <div class="seg" role="tablist">
+      <button id="tabIn" class="on" onclick="modoAuth('in')" role="tab">Entrar</button>
+      <button id="tabUp" onclick="modoAuth('up')" role="tab">Criar conta</button>
+    </div>
+    <form id="authForm" onsubmit="event.preventDefault();enviarAuth()">
+      <div class="field"><label for="aUser">Usuário</label>
+        <input id="aUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="seu usuário"></div>
+      <div class="field"><label for="aPass">Senha</label>
+        <input id="aPass" type="password" autocomplete="current-password" placeholder="sua senha">
+        <button type="button" class="eye" onclick="verSenha()">ver</button></div>
+      <div class="field hide" id="fConf"><label for="aPass2">Confirmar senha</label>
+        <input id="aPass2" type="password" autocomplete="new-password" placeholder="repita a senha"></div>
+      <div class="err hide" id="aErr"></div>
+      <button class="btn pri" id="aBtn" type="submit" style="margin-top:20px">Entrar</button>
+    </form>
+    <div class="authfoot"><button id="aForgot" onclick="esqueci()">Esqueci minha senha</button></div>
+    <div class="lock"><span>🔒</span><span id="aNote">Seus dados ficam guardados só neste celular, protegidos pela sua senha.</span></div>
+  </div></div>
 </div>
 
 <!-- primeiro uso -->
@@ -354,6 +409,7 @@ aside.on{transform:none}
       <div><b id="sideName">Day</b><span id="sideDate"></span></div>
     </div>
     <div class="navscroll" id="nav"></div>
+    <button class="sair" onclick="sair()">Sair da conta</button>
     <div class="sign">feito com amor pelo seu Rorô</div>
   </aside>
 
@@ -447,9 +503,27 @@ const ICONS = {
 const EMOJIS = ['📚','🏠','🛒','💼','💪','✈️','🎁','🐾','💅','🎓','🍳','⭐'];
 
 /* ---------- dados ---------- */
-const KEY = 'ac-day-v1';
-let S = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } })();
-const gravar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+/* ---------- contas ----------
+   Só estes usuários podem se cadastrar. A Dayane é a dona do app; "teste" é pra testar. */
+const PERMITIDOS = { dayane: 'Day', teste: 'Teste' };
+const LS = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const contas = () => LS.get('day-contas') || {};
+let USER = null, KEY = null, S = null;
+const normUser = u => u.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'');
+async function hashSenha(senha, salt){
+  const data = new TextEncoder().encode(salt + '::' + senha);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function carregarUsuario(u){
+  USER = u; KEY = u === 'dayane' ? 'ac-day-v1' : 'ac-day-' + u;
+  S = LS.get(KEY); migrar();
+}
+const gravar = () => { if (KEY) LS.set(KEY, S); };
 function migrar(){
   if (!S) return;
   S.tasks = S.tasks || []; S.taken = S.taken || {}; S.log = S.log || {};
@@ -462,7 +536,6 @@ function migrar(){
   if (S.modules.agua === undefined) S.modules.agua = true;
   S.water = S.water || {}; S.opened = S.opened || {};
 }
-migrar();
 
 /* ---------- datas ---------- */
 const pad = n => String(n).padStart(2,'0');
@@ -927,7 +1000,7 @@ function viewCartela(){
 
 /* ---------- formulário (primeiro uso e ajustes) ---------- */
 function montarForm(alvo, ajustes){
-  const s = S || { name:'', time:'21:00', active:21, pause:7, modules:{ac:true,ciclo:true,tarefas:true,nos:true,agua:true}, cycleLen:28, periodLen:5 };
+  const s = S || { name: PERMITIDOS[USER] || '', time:'21:00', active:21, pause:7, modules:{ac:true,ciclo:true,tarefas:true,nos:true,agua:true}, cycleLen:28, periodLen:5 };
   const M = s.modules;
   const tipo = `${s.active}-${s.pause}`;
   const preset = ['21-7','24-4','28-0'].includes(tipo) ? tipo : 'custom';
@@ -980,7 +1053,8 @@ function montarForm(alvo, ajustes){
     </div>
     <button class="btn pri" onclick="salvar()">${ajustes ? 'Salvar ajustes' : 'Começar'}</button>
     ${ajustes ? `<button class="btn sec2 ${M.ac?'':'hide'}" onclick="baixarAlarme()">⏰ Ativar alarme do AC</button>
-      <button class="btn dng" onclick="apagarTudo()">Apagar histórico da cartela</button>` : ''}`;
+      <button class="btn dng" onclick="apagarTudo()">Apagar histórico da cartela</button>
+      <button class="btn sec2" onclick="sair()">Sair da conta</button>` : ''}`;
   document.getElementById('fType').value = preset;
   let pos = '1';
   if (S && S.start){ const i = info(hojeK()); pos = String(i.fase === 'pilula' ? i.num : i.fase === 'pausa' ? S.active + i.num : 1); }
@@ -1133,6 +1207,65 @@ function baixarAlarme(){
   a.download = 'alarme-ac.ics'; document.body.appendChild(a); a.click(); a.remove();
 }
 
+/* ---------- entrar / cadastro ---------- */
+let modo = 'in';
+function modoAuth(m){
+  modo = m;
+  document.getElementById('tabIn').classList.toggle('on', m === 'in');
+  document.getElementById('tabUp').classList.toggle('on', m === 'up');
+  document.getElementById('fConf').classList.toggle('hide', m === 'in');
+  document.getElementById('aBtn').textContent = m === 'in' ? 'Entrar' : 'Criar conta';
+  document.getElementById('aForgot').classList.toggle('hide', m === 'up');
+  document.getElementById('aPass').autocomplete = m === 'in' ? 'current-password' : 'new-password';
+  erroAuth('');
+}
+function erroAuth(t){ const e = document.getElementById('aErr'); e.textContent = t; e.classList.toggle('hide', !t); }
+function verSenha(){
+  ['aPass','aPass2'].forEach(id => { const i = document.getElementById(id); i.type = i.type === 'password' ? 'text' : 'password'; });
+}
+async function enviarAuth(){
+  const u = normUser(document.getElementById('aUser').value), senha = document.getElementById('aPass').value;
+  const cs = contas();
+  if (!u || !senha){ erroAuth('Preencha usuário e senha.'); return; }
+  if (modo === 'up'){
+    if (!PERMITIDOS[u]){ erroAuth('Esse app é exclusivo. O cadastro está liberado só para a Dayane.'); return; }
+    if (cs[u]){ erroAuth('Essa conta já existe neste celular. Toque em Entrar.'); return; }
+    if (senha.length < 4){ erroAuth('A senha precisa ter pelo menos 4 caracteres.'); return; }
+    if (senha !== document.getElementById('aPass2').value){ erroAuth('As senhas não são iguais.'); return; }
+    const salt = crypto.getRandomValues(new Uint32Array(4)).join('-');
+    cs[u] = { salt, hash: await hashSenha(senha, salt), criada: hojeK() };
+    LS.set('day-contas', cs);
+  } else {
+    if (!cs[u] || cs[u].hash !== await hashSenha(senha, cs[u].salt)){
+      erroAuth(cs[u] || !PERMITIDOS[u] ? 'Usuário ou senha incorretos.' : 'Essa conta ainda não foi criada neste celular. Toque em Criar conta.');
+      return;
+    }
+  }
+  LS.set('day-sessao', u);
+  document.getElementById('aPass').value = ''; document.getElementById('aPass2').value = '';
+  entrar(u);
+}
+function entrar(u){
+  carregarUsuario(u);
+  document.getElementById('auth').classList.add('hide');
+  if (S && S.setup) abrirApp();
+  else { S = null; document.getElementById('onb').classList.remove('hide'); montarForm('onbForm', false); window.scrollTo(0,0); }
+}
+function sair(){
+  LS.del('day-sessao'); USER = KEY = S = null;
+  menu(false);
+  ['app','onb'].forEach(id => document.getElementById(id).classList.add('hide'));
+  document.getElementById('auth').classList.remove('hide'); modoAuth('in'); window.scrollTo(0,0);
+}
+function esqueci(){
+  const u = normUser(document.getElementById('aUser').value);
+  const cs = contas();
+  if (!u || !cs[u]){ erroAuth('Digite seu usuário primeiro.'); return; }
+  if (!confirm('Por segurança, a senha não pode ser recuperada.\n\nQuer apagar a conta deste celular e criar de novo? Todos os registros dessa conta serão apagados.')) return;
+  delete cs[u]; LS.set('day-contas', cs); LS.del(u === 'dayane' ? 'ac-day-v1' : 'ac-day-' + u);
+  modoAuth('up'); erroAuth('Conta apagada. Crie uma nova senha.');
+}
+
 /* ---------- início ---------- */
 function abrirApp(){
   document.getElementById('onb').classList.add('hide');
@@ -1140,8 +1273,10 @@ function abrirApp(){
   ir('hoje');
 }
 (function iniciar(){
-  if (S && S.setup) abrirApp();
-  else { S = null; document.getElementById('onb').classList.remove('hide'); montarForm('onbForm', false); }
+  // quem já usava o app antes do login: a conta da Dayane é criada no primeiro acesso
+  const sess = LS.get('day-sessao');
+  if (sess && contas()[sess]) entrar(sess);
+  else document.getElementById('auth').classList.remove('hide');
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(() => { const sp = document.getElementById('splash'); sp.classList.add('out'); setTimeout(() => sp.remove(), 600); }, rm ? 300 : 1500);
 })();
