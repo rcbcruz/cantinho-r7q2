@@ -344,6 +344,71 @@ aside.on{transform:none}
 .lock{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:13px;color:var(--plum2)}
 .sair{border:none;background:none;color:#A9C7B4;font-size:14px;padding:10px;cursor:pointer;text-align:left}
 
+/* assistente de configuração */
+#onb{padding:0;max-width:none;min-height:100%}
+.wz{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+  padding:calc(var(--top) + 10px) 20px calc(var(--bot) + 18px)}
+.wztop{display:flex;align-items:center;justify-content:space-between;height:48px}
+.dots{display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:99px;background:#C9DCC8;transition:width .3s,background .3s}
+.dots i.on{width:24px;background:var(--berry)}
+.dots i.done{background:var(--berry)}
+.wzbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 0 20px}
+.step{animation:stepIn .45s cubic-bezier(.2,.8,.2,1) both}
+.step.back{animation-name:stepBack}
+@keyframes stepIn{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes stepBack{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+.step h1{font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin:0}
+.step .lead{color:var(--plum2);font-size:16px;margin-top:8px}
+.step .stag > *{animation:rise .5s both}
+.step .stag > *:nth-child(2){animation-delay:.06s}.step .stag > *:nth-child(3){animation-delay:.12s}
+.step .stag > *:nth-child(4){animation-delay:.18s}.step .stag > *:nth-child(5){animation-delay:.24s}
+.frogbig{width:120px;height:120px;border-radius:30px;display:block;margin:0 auto 6px;box-shadow:0 14px 30px rgba(31,58,43,.2);
+  animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+.bigin{width:100%;margin-top:24px;border:none;border-bottom:3px solid var(--berry);background:none;font:inherit;
+  font-size:34px;font-weight:700;color:var(--plum);padding:8px 2px;text-align:center}
+.bigin:focus{outline:none}
+.sugs{display:flex;justify-content:center;gap:8px;margin-top:16px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.opts.one{grid-template-columns:1fr}
+.opt{position:relative;border:2.5px solid transparent;background:var(--paper);border-radius:22px;padding:18px 14px 16px;
+  text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(31,58,43,.06);transition:transform .15s,border-color .2s,background .2s}
+.opt:active{transform:scale(.96)}
+.opt .em{font-size:38px;display:block;line-height:1}
+.opt b{display:block;font-size:17px;margin-top:10px}
+.opt small{display:block;color:var(--plum2);font-size:13.5px;margin-top:2px;line-height:1.3}
+.opt .ck{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);
+  display:grid;place-items:center;background:#fff}
+.opt .ck svg{width:14px;height:14px;opacity:0}
+.opt.sel{border-color:var(--berry);background:#F4FBF5}
+.opt.sel .ck{background:var(--berry);border-color:var(--berry);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.opt.sel .ck svg{opacity:1}
+.opt.sel .em{animation:wiggle .5s ease}
+@keyframes wiggle{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.15)}60%{transform:rotate(10deg) scale(1.1)}}
+.opt.row{display:flex;align-items:center;gap:14px;padding:16px}
+.opt.row .em{font-size:30px}
+.opt.row b{margin:0}
+.timebig{display:block;margin:22px auto 0;font:inherit;font-size:44px;font-weight:800;color:var(--plum);border:none;
+  background:var(--paper);border-radius:20px;padding:12px 22px;text-align:center;box-shadow:0 4px 14px rgba(31,58,43,.06)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px}
+.stepper button{width:48px;height:48px;border-radius:50%;border:none;background:var(--paper);font-size:24px;cursor:pointer;
+  box-shadow:0 3px 10px rgba(31,58,43,.08)}
+.stepper b{font-size:30px;min-width:60px;text-align:center}
+.pick{margin-top:22px;border-radius:24px;padding:16px 12px;
+  background:linear-gradient(135deg,#F5F9F4 0%,#DCE7DA 45%,#F7FAF6 60%,#D3DFD1 100%)}
+.pick .bgrid{gap:8px}
+.pick .b{border:none;cursor:pointer;font-family:inherit;transition:transform .15s}
+.pick .b:active{transform:scale(.9)}
+.pick .b.sel{background:var(--berry);color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--berry);transform:scale(1.08)}
+.pick .b.p.sel{background:var(--lilac);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--lilac)}
+.pickinfo{text-align:center;margin-top:14px;font-size:18px;font-weight:700;min-height:26px}
+.summary{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.summary span{background:var(--paper);border-radius:99px;padding:8px 14px;font-size:15px;font-weight:600}
+.wzfoot .btn{margin-top:0;padding:18px;font-size:17px;border-radius:18px}
+.wzfoot .btn:disabled{opacity:.4}
+.skip{display:block;margin:10px auto 0;border:none;background:none;color:var(--plum2);font-size:15px;cursor:pointer;padding:8px}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -388,16 +453,17 @@ aside.on{transform:none}
   </div></div>
 </div>
 
-<!-- primeiro uso -->
+<!-- primeiro uso: assistente -->
 <div id="onb" class="hide">
-  <div class="note">
-    <div class="lbl">Para a Day</div>
-    <p>Fiz esse app só pra você. Pra te lembrar do AC todo dia, e de mim um pouquinho também.</p>
-    <div class="by">com muito amor, seu Rorô</div>
+  <div class="wz">
+    <div class="wztop">
+      <button class="iconbtn" id="wzBack" onclick="wzIr(-1)" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="dots" id="wzDots"></div>
+      <span style="width:44px"></span>
+    </div>
+    <div class="wzbody" id="wzBody"></div>
+    <div class="wzfoot"><button class="btn pri" id="wzNext" onclick="wzIr(1)">Continuar</button></div>
   </div>
-  <h1>Bem-vinda ao Day ♡</h1>
-  <div class="date">Escolha o que quer usar. Dá pra mudar depois em Ajustes.</div>
-  <div id="onbForm"></div>
 </div>
 
 <!-- app -->
@@ -1207,6 +1273,138 @@ function baixarAlarme(){
   a.download = 'alarme-ac.ics'; document.body.appendChild(a); a.click(); a.remove();
 }
 
+/* ---------- assistente de configuração ---------- */
+let W = null, wzI = 0, wzDir = 1;
+const CK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const MODS = [
+  ['ac','💊','Lembrete do AC','Avisa no horário e marca o comprimido'],
+  ['ciclo','🩸','Meu ciclo','Menstruação, TPM e como você se sente'],
+  ['tarefas','✅','Tarefas','Listas pra anotar e dar check'],
+  ['agua','💧','Água','Copinhos pra lembrar de beber'],
+  ['nos','💌','Cartinhas','Recadinhos do Rorô pra abrir quando precisar']
+];
+function wzIniciar(){
+  W = { name: PERMITIDOS[USER] || '', mods:{ ac:true, ciclo:true, tarefas:true, agua:true, nos:true },
+        time:'21:00', active:21, pause:7, tipo:'21-7', pos:1, lastPeriod:'', cycleLen:28 };
+  wzI = 0; wzDir = 1;
+  document.getElementById('onb').classList.remove('hide');
+  wzRender();
+}
+function wzPassos(){
+  return ['oi','nome','mods', W.mods.ac && 'ac', W.mods.ac && 'cartela', W.mods.ciclo && !W.mods.ac && 'ciclo', 'pronto'].filter(Boolean);
+}
+function wzIr(n){
+  const ps = wzPassos(); wzSalvarCampos();
+  if (n > 0 && ps[wzI] === 'pronto') return wzConcluir();
+  wzDir = n; wzI = Math.max(0, Math.min(ps.length - 1, wzI + n)); wzRender(); window.scrollTo(0,0);
+}
+function wzSalvarCampos(){
+  const g = id => document.getElementById(id);
+  if (g('wzName')) W.name = g('wzName').value.trim();
+  if (g('wzTime')) W.time = g('wzTime').value || '21:00';
+  if (g('wzLast')) W.lastPeriod = g('wzLast').value;
+}
+function wzRender(){
+  const ps = wzPassos(), p = ps[wzI];
+  document.getElementById('wzDots').innerHTML = ps.map((_, i) => `<i class="${i===wzI?'on':i<wzI?'done':''}"></i>`).join('');
+  document.getElementById('wzBack').style.visibility = wzI ? 'visible' : 'hidden';
+  const nx = document.getElementById('wzNext');
+  nx.textContent = p === 'oi' ? 'Vamos lá' : p === 'pronto' ? 'Abrir meu app' : 'Continuar';
+  nx.disabled = p === 'mods' && !Object.values(W.mods).some(Boolean);
+  const nome = W.name || 'Day';
+  const opt = (sel, em, t, sub, fn, cls='') => `<button class="opt ${cls} ${sel?'sel':''}" onclick="${fn}">
+      <span class="ck">${CK}</span><span class="em">${em}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
+  let h = '';
+  if (p === 'oi') h = `
+    <div class="stag">
+      <img class="frogbig" src="icon-192.png" alt="">
+      <div class="note" style="margin-top:26px">
+        <div class="lbl">Para a ${esc(nome)}</div>
+        <p>Fiz esse app só pra você. Pra cuidar de você todo dia, e pra você lembrar de mim um pouquinho também.</p>
+        <div class="by">com carinho, seu Rorô</div>
+      </div>
+    </div>`;
+  else if (p === 'nome') h = `
+    <div class="stag">
+      <h1>Como você quer ser chamada?</h1>
+      <div class="lead">É assim que o app vai te dar oi.</div>
+      <input class="bigin" id="wzName" value="${esc(W.name)}" placeholder="Seu nome" maxlength="20" enterkeyhint="next" onkeydown="if(event.key==='Enter')wzIr(1)">
+      <div class="sugs">${['Day','Dayane'].map(x => `<button class="chipb" onclick="document.getElementById('wzName').value='${x}'">${x}</button>`).join('')}</div>
+    </div>`;
+  else if (p === 'mods') h = `
+    <div class="stag">
+      <h1>O que você quer no seu app, ${esc(nome)}?</h1>
+      <div class="lead">Toque pra escolher. Dá pra mudar depois.</div>
+      <div class="opts">${MODS.map(([k,em,t,sub]) => opt(W.mods[k], em, t, sub, `wzMod('${k}')`)).join('')}</div>
+    </div>`;
+  else if (p === 'ac') h = `
+    <div class="stag">
+      <h1>Que horas você toma o AC?</h1>
+      <div class="lead">O app te lembra nesse horário.</div>
+      <input class="timebig" id="wzTime" type="time" value="${W.time}">
+      <div class="lead" style="margin-top:26px;font-weight:600;color:var(--plum)">E qual é a sua cartela?</div>
+      <div class="opts one" style="margin-top:10px">
+        ${opt(W.tipo==='21-7','📦','21 comprimidos','com 7 dias de pausa',`wzTipo('21-7')`,'row')}
+        ${opt(W.tipo==='24-4','📦','24 comprimidos','com 4 dias de pausa',`wzTipo('24-4')`,'row')}
+        ${opt(W.tipo==='28-0','🔁','28 comprimidos','sem pausa, direto',`wzTipo('28-0')`,'row')}
+      </div>
+    </div>`;
+  else if (p === 'cartela'){
+    let cells = '';
+    for (let n = 1; n <= W.active + W.pause; n++){
+      const pa = n > W.active;
+      cells += `<button class="b ${pa?'p':''} ${W.pos===n?'sel':''}" onclick="wzPos(${n})" aria-label="${pa?`Pausa dia ${n-W.active}`:`Comprimido ${n}`}"><span>${pa?'·':n}</span></button>`;
+    }
+    const txt = W.pos > W.active ? `Hoje: dia ${W.pos - W.active} da pausa 🌸` : `Hoje: comprimido nº ${W.pos} 💊`;
+    h = `<div class="stag">
+      <h1>Qual comprimido é o de hoje?</h1>
+      <div class="lead">Toque nele na cartela. Se estiver na pausa, toque nas bolinhas lilás.</div>
+      <div class="pick"><div class="bgrid">${cells}</div></div>
+      <div class="pickinfo">${txt}</div>
+    </div>`;
+  }
+  else if (p === 'ciclo') h = `
+    <div class="stag">
+      <h1>Quando começou sua última menstruação?</h1>
+      <div class="lead">Assim o app já consegue prever a próxima.</div>
+      <input class="timebig" id="wzLast" type="date" value="${W.lastPeriod}" max="${hojeK()}" style="font-size:24px">
+      <div class="lead" style="margin-top:26px;font-weight:600;color:var(--plum);text-align:center">Seu ciclo costuma ter</div>
+      <div class="stepper"><button onclick="wzCiclo(-1)" aria-label="Menos">−</button><b id="wzCyc">${W.cycleLen}</b><button onclick="wzCiclo(1)" aria-label="Mais">+</button></div>
+      <div class="lead" style="text-align:center;margin-top:6px">dias. Não sabe? Deixa 28, o app aprende com você.</div>
+      <button class="skip" onclick="document.getElementById('wzLast').value='';wzIr(1)">Não lembro agora</button>
+    </div>`;
+  else if (p === 'pronto'){
+    const esc2 = MODS.filter(([k]) => W.mods[k]).map(([,em,t]) => `<span>${em} ${t}</span>`).join('');
+    h = `<div class="stag" style="text-align:center">
+      <img class="frogbig" src="icon-192.png" alt="">
+      <h1 style="margin-top:18px">Tudo pronto, ${esc(nome)}!</h1>
+      <div class="lead">Seu app tá do seu jeitinho.</div>
+      <div class="summary">${esc2}</div>
+    </div>`;
+    setTimeout(coracoes, 250);
+  }
+  const body = document.getElementById('wzBody');
+  body.innerHTML = `<div class="step ${wzDir<0?'back':''}">${h}</div>`;
+  if (p === 'nome') setTimeout(() => { const i = document.getElementById('wzName'); if (i && !i.value) i.focus(); }, 350);
+}
+function wzMod(k){ wzSalvarCampos(); W.mods[k] = !W.mods[k]; if (navigator.vibrate) navigator.vibrate(12); wzRender(); }
+function wzTipo(t){
+  wzSalvarCampos(); W.tipo = t; [W.active, W.pause] = t.split('-').map(Number);
+  if (W.pos > W.active + W.pause) W.pos = 1;
+  if (navigator.vibrate) navigator.vibrate(12); wzRender();
+}
+function wzPos(n){ W.pos = n; if (navigator.vibrate) navigator.vibrate(12); wzRender(); }
+function wzCiclo(d){ W.cycleLen = Math.min(45, Math.max(18, W.cycleLen + d)); document.getElementById('wzCyc').textContent = W.cycleLen; }
+function wzConcluir(){
+  S = { taken:{}, tasks:[], log:{}, since: hojeK(), name: W.name || 'Day', modules: { ...W.mods },
+        cycleLen: W.cycleLen, periodLen: 5, setup: true };
+  if (W.mods.ac){ S.time = W.time; S.active = W.active; S.pause = W.pause; S.start = somaDias(hojeK(), -(W.pos - 1)); }
+  if (W.mods.ciclo && !W.mods.ac && W.lastPeriod) S.lastPeriod = W.lastPeriod;
+  migrar(); gravar();
+  document.getElementById('onb').classList.add('hide');
+  abrirApp(); setTimeout(coracoes, 200);
+}
+
 /* ---------- entrar / cadastro ---------- */
 let modo = 'in';
 function modoAuth(m){
@@ -1249,7 +1447,7 @@ function entrar(u){
   carregarUsuario(u);
   document.getElementById('auth').classList.add('hide');
   if (S && S.setup) abrirApp();
-  else { S = null; document.getElementById('onb').classList.remove('hide'); montarForm('onbForm', false); window.scrollTo(0,0); }
+  else { S = null; wzIniciar(); window.scrollTo(0,0); }
 }
 function sair(){
   LS.del('day-sessao'); USER = KEY = S = null;
