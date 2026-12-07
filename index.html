@@ -558,6 +558,25 @@ main{padding-bottom:calc(var(--bot) + 100px)}
 #stories .tap{position:absolute;top:70px;bottom:0;width:40%}
 #stories .tap.l{left:0}#stories .tap.r{right:0;width:60%}
 
+/* ---- localização ---- */
+.locbar{position:sticky;top:calc(var(--top) + 60px);z-index:19;margin:0 auto;max-width:560px;display:flex;align-items:center;gap:10px;
+  background:var(--coral);color:#fff;border-radius:14px;padding:10px 12px 10px 14px;font-size:14px;font-weight:600;box-shadow:0 6px 16px rgba(217,83,106,.3)}
+.locbar.ajuda{background:#C8323F}
+.locbar .pulso{width:10px;height:10px;border-radius:50%;background:#fff;flex:none;animation:pulso 1.6s ease-out infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}100%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
+.locbar span{flex:1}
+.locbar button{border:none;background:rgba(255,255,255,.22);color:#fff;font-weight:700;border-radius:10px;padding:7px 12px;cursor:pointer}
+.locwrap{padding:0 20px}
+.durs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.durs button{border:1.5px solid var(--line);background:var(--field);color:var(--plum);border-radius:12px;padding:12px 4px;font-weight:600;cursor:pointer}
+.durs button.on{border-color:var(--coral);background:var(--coral-soft);color:#9B2F43}
+.sosopt{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px;border-radius:14px;border:1.5px solid var(--line);cursor:pointer}
+.sosopt.on{border-color:#C8323F;background:#FBDDE0}
+.sosopt b{display:block}.sosopt small{color:var(--plum2)}
+.sosopt .em{font-size:26px}
+html.escuro .sosopt.on{background:#4A2329}
+html.escuro .durs button.on{color:#F7B3BC}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -598,7 +617,7 @@ main{padding-bottom:calc(var(--bot) + 100px)}
       <button class="btn pri" id="aBtn" type="submit" style="margin-top:20px">Entrar</button>
     </form>
     <div class="authfoot"><button id="aForgot" onclick="esqueci()">Esqueci minha senha</button></div>
-    <div class="lock"><span>🔒</span><span id="aNote">Seus registros ficam criptografados com a sua senha. Nem o Rorô consegue ler, só o que você escolher mostrar pra ele.</span></div>
+    <div class="lock"><span>🔒</span><span id="aNote">Seus registros ficam criptografados com a sua senha. O Rorô só vê o que você escolher mostrar, além de quando você entra no app.</span></div>
   </div></div>
 </div>
 
@@ -634,10 +653,14 @@ main{padding-bottom:calc(var(--bot) + 100px)}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
       </button>
       <h2 id="title">Hoje</h2>
+      <button class="iconbtn" onclick="abrirLocal()" aria-label="Compartilhar localização" title="Compartilhar localização">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      </button>
       <button class="iconbtn" id="topAction" aria-label="Ajustes" onclick="ir('ajustes')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button>
     </header>
+    <div class="locwrap"><div class="locbar hide" id="locBar"></div></div>
     <main id="view"></main>
   </div>
   <nav class="tabbar" id="tabbar" aria-label="Navegação"></nav>
@@ -662,6 +685,8 @@ main{padding-bottom:calc(var(--bot) + 100px)}
 <div class="scrim" id="letterScrim" style="z-index:55" onclick="fecharCarta()"></div>
 <div class="sheet tall" id="letterSheet" role="dialog" aria-label="Cartinha"></div>
 
+<div class="scrim" id="locScrim" style="z-index:55" onclick="fecharLocal()"></div>
+<div class="sheet tall" id="locSheet" role="dialog" aria-label="Compartilhar localização"></div>
 <div id="stories" class="hide"></div>
 <div class="toast" id="toast"></div>
 
@@ -1089,7 +1114,8 @@ function viewNos(){
     <div class="sec"><h3>Abra quando estiver…</h3></div>
     <div class="envs">${envs}</div>
     <button class="btn coral" style="margin-top:22px" onclick="zap('Oi amor, tô com saudade 💗')">💬 Chamar o Rorô</button>
-    <button class="btn sec2" onclick="zap('Amor, me liga quando puder? 🥺')">📞 Pedir pra ele ligar</button>`;
+    <button class="btn sec2" onclick="zap('Amor, me liga quando puder? 🥺')">📞 Pedir pra ele ligar</button>
+    <button class="btn sec2" onclick="abrirLocal()">📍 Compartilhar minha localização</button>`;
 }
 function abrirCarta(id){
   const c = achaCarta(id); if (!c) return; id = c.id;
@@ -1319,7 +1345,7 @@ function renderNav(){
     });
     h += '<button class="nav add" onclick="folha(true)"><span class="ic">＋</span>Nova lista</button>';
   }
-  h += '<div class="navsec">App</div>' + b('ajustes','⚙️','Ajustes');
+  h += '<div class="navsec">App</div>' + '<button class="nav" onclick="abrirLocal()"><span class="ic">📍</span>Compartilhar localização</button>' + b('ajustes','⚙️','Ajustes');
   document.getElementById('nav').innerHTML = h;
   document.getElementById('sideName').textContent = S.name;
   document.getElementById('av').textContent = (S.name[0] || 'D').toUpperCase();
@@ -1530,6 +1556,7 @@ function montarForm(alvo, ajustes){
     <div class="form">${SHARE_OPTS.map(([k,em,t,sub]) => `<label class="switch"><span class="em">${em}</span><span><b>${t}</b><small>${sub}</small></span>
       <input type="checkbox" id="sh_${k}" ${S.share[k]?'checked':''}></label>`).join('')}</div>
     <div class="hint">Ele só vê o que estiver ligado aqui. Seus registros completos ficam guardados criptografados: nem ele nem ninguém consegue ler.</div>
+    <div class="hint">O Rorô sempre vê: quando sua conta foi criada e quando você faz login no app. A localização, só quando você compartilhar.</div>
     <div class="fsec">Notificações</div>
     ${notifLigada() ? `<div class="notif"><span class="em">🔔</span><div><b>Ligadas</b><small>Você recebe o aviso do AC e os recados do Rorô.</small></div><button onclick="testarNotif()">Testar</button></div>` : cartaoNotif()}
     <div class="fsec">Seus dados</div>
@@ -1595,6 +1622,86 @@ function salvar(){
 function apagarTudo(){
   if (!confirm('Apagar o histórico da cartela? As tarefas continuam.')) return;
   S.taken = {}; S.since = hojeK(); gravar(); toast('Histórico apagado'); ir('hoje');
+}
+
+/* ---------- localização ---------- */
+const LOCK = () => 'day-loc:' + USER;
+let locDur = 30, locSOS = false, locWatch = null, locTimer = null, locUlt = null;
+function abrirLocal(){
+  if (!('geolocation' in navigator)){ toast('Esse celular não permite localização'); return; }
+  const ativo = locAtivo();
+  const durs = [[15,'15 min'],[30,'30 min'],[60,'1 hora'],[120,'2 horas']];
+  document.getElementById('locSheet').innerHTML = `<div class="grab"></div>
+    <h3>📍 Compartilhar localização</h3>
+    <div class="date">O Rorô vai ver no mapa onde você está até o tempo acabar ou você parar.</div>
+    ${ativo ? `<button class="btn coral" onclick="pararLocal()">Parar de compartilhar agora</button>` : ''}
+    <div class="lab">Por quanto tempo?</div>
+    <div class="durs">${durs.map(([m,t]) => `<button class="${locDur===m?'on':''}" onclick="locDur=${m};abrirLocal()">${t}</button>`).join('')}</div>
+    <div class="sosopt ${locSOS?'on':''}" onclick="locSOS=!locSOS;abrirLocal()"><span class="em">🆘</span>
+      <div><b>Estou precisando de ajuda</b><small>Ele recebe um aviso urgente</small></div></div>
+    <button class="btn coral" onclick="comecarLocal()">${ativo ? 'Compartilhar de novo' : 'Compartilhar agora'}</button>
+    <div class="hint">Deixe o app aberto pra localização ir atualizando. Com a tela bloqueada, ela pode parar de atualizar até você abrir o app de novo.</div>`;
+  document.getElementById('locSheet').classList.add('on');
+  document.getElementById('locScrim').classList.add('on');
+  menu(false);
+}
+function fecharLocal(){ document.getElementById('locSheet').classList.remove('on'); document.getElementById('locScrim').classList.remove('on'); }
+function locAtivo(){ const l = LS.get(LOCK()); return l && l.ate > Date.now() ? l : null; }
+function pegarPosicao(){
+  return new Promise((ok, erro) => navigator.geolocation.getCurrentPosition(ok, erro, { enableHighAccuracy:true, timeout:20000, maximumAge:15000 }));
+}
+async function enviarPosicao(pos, extra = {}){
+  const l = locAtivo(); if (!l) return;
+  const c = pos.coords;
+  await api('/api/loc', { method:'POST', body:{ lat:c.latitude, lon:c.longitude, acc:c.accuracy, ate:l.ate, ajuda:l.ajuda, nome:S.name, ...extra } });
+  locUlt = { lat:c.latitude, lon:c.longitude, t:Date.now() };
+}
+async function comecarLocal(){
+  const btn = document.querySelector('#locSheet .btn.coral:last-of-type');
+  if (btn){ btn.disabled = true; btn.textContent = 'Pegando sua localização…'; }
+  try {
+    const pos = await pegarPosicao();
+    LS.set(LOCK(), { ate: Date.now() + locDur * 60e3, ajuda: locSOS });
+    await enviarPosicao(pos, { inicio:true });
+    fecharLocal(); vigiarLocal(); barraLocal();
+    toast(locSOS ? '🆘 O Rorô foi avisado' : '📍 Localização compartilhada');
+    if (navigator.vibrate) navigator.vibrate(30);
+  } catch(e){
+    LS.del(LOCK());
+    toast(e && e.code === 1 ? 'Permita o acesso à localização nas configurações' : (e.message || 'Não deu pra pegar a localização'));
+    if (btn){ btn.disabled = false; btn.textContent = 'Compartilhar agora'; }
+  }
+}
+function vigiarLocal(){
+  if (locWatch != null) navigator.geolocation.clearWatch(locWatch);
+  locWatch = navigator.geolocation.watchPosition(pos => {
+    const c = pos.coords, agora = Date.now();
+    const andou = locUlt ? Math.hypot((c.latitude - locUlt.lat) * 111000, (c.longitude - locUlt.lon) * 111000 * Math.cos(c.latitude * Math.PI / 180)) : 999;
+    if (!locUlt || (agora - locUlt.t > 45000 && andou > 25) || agora - locUlt.t > 120000) enviarPosicao(pos).catch(() => {});
+  }, () => {}, { enableHighAccuracy:true, maximumAge:20000 });
+  clearInterval(locTimer);
+  locTimer = setInterval(() => { if (!locAtivo()) pararLocal(true); else barraLocal(); }, 20000);
+}
+async function pararLocal(acabou){
+  if (locWatch != null) navigator.geolocation.clearWatch(locWatch);
+  locWatch = null; clearInterval(locTimer); LS.del(LOCK()); locUlt = null;
+  fecharLocal(); barraLocal();
+  if (!acabou) toast('Parou de compartilhar');
+  try { await api('/api/loc/parar', { method:'POST' }); } catch(e){}
+}
+function barraLocal(){
+  const b = document.getElementById('locBar'), l = USER && locAtivo();
+  if (!b) return;
+  if (!l){ b.classList.add('hide'); return; }
+  const h = new Date(l.ate); const hm = `${pad(h.getHours())}:${pad(h.getMinutes())}`;
+  b.className = 'locbar' + (l.ajuda ? ' ajuda' : '');
+  b.innerHTML = `<i class="pulso"></i><span>${l.ajuda ? '🆘 Rorô avisado · ' : ''}Compartilhando até ${hm}</span><button onclick="pararLocal()">Parar</button>`;
+}
+function retomarLocal(){
+  if (!USER) return;
+  const l = locAtivo();
+  if (l){ vigiarLocal(); pegarPosicao().then(p => enviarPosicao(p)).catch(() => {}); }
+  barraLocal();
 }
 
 /* ---------- resumo da semana ---------- */
@@ -1986,6 +2093,7 @@ function entrar(u){
 }
 function sair(){
   if (S) sincronizar();
+  if (USER && locAtivo()) pararLocal(true);
   LS.del('day-sessao'); if (USER) LS.del('day-ek:' + USER);
   USER = KEY = S = null;
   menu(false);
@@ -1998,6 +2106,7 @@ function esqueci(){
 
 /* ---------- início ---------- */
 function abrirApp(){
+  setTimeout(retomarLocal, 300);
   document.getElementById('onb').classList.add('hide');
   document.getElementById('app').classList.remove('hide');
   ir('hoje');
@@ -2021,6 +2130,7 @@ function abrirApp(){
 setInterval(() => { if (S && S.setup && cur.view === 'hoje' && !document.activeElement?.matches('input')) render(); }, 60000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden){ if (S && S.setup) sincronizar(); return; }
+  retomarLocal();
   if (S && S.setup){ puxarConteudo().then(() => { if (cur.view !== 'ajustes') render(); }); }
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

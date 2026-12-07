@@ -48,6 +48,17 @@ function iguais(a, b) { if (a.length !== b.length) return false; let r = 0; for 
 const kvGet = async (env, k, padrao = null) => (await env.DB.get(k, 'json')) ?? padrao;
 const kvPut = (env, k, v, opts) => env.DB.put(k, JSON.stringify(v), opts);
 
+function aparelho(req) {
+  const ua = req.headers.get('User-Agent') || '';
+  const so = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iPhone' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'Mac' : 'Outro';
+  const nav = /SamsungBrowser/i.test(ua) ? 'Samsung Internet' : /Edg\//i.test(ua) ? 'Edge' : /Chrome|CriOS/i.test(ua) ? 'Chrome' : /Firefox/i.test(ua) ? 'Firefox' : /Safari/i.test(ua) ? 'Safari' : '';
+  return nav ? `${so} · ${nav}` : so;
+}
+async function registrar(env, req, tipo, u, extra) {
+  const logs = await kvGet(env, 'logs', []);
+  logs.unshift({ tipo, u, at: Date.now(), disp: aparelho(req), ...(extra || {}) });
+  await kvPut(env, 'logs', logs.slice(0, 150));
+}
 async function corpo(req) { try { return await req.json(); } catch { return {}; } }
 async function sessao(req, env, papel) {
   const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
@@ -72,11 +83,13 @@ async function rotear(req, env, ctx) {
   if (p === '/api/signup' && m === 'POST') {
     const { user, authKey } = await corpo(req);
     const u = String(user || '').toLowerCase();
-    if (!PERMITIDOS.includes(u)) falha('Esse app é exclusivo. O cadastro está liberado só para a Dayane.', 403);
+    if (!PERMITIDOS.includes(u)) { await registrar(env, req, 'cadastro_bloqueado', String(user || '').slice(0, 40)); falha('Esse app é exclusivo. O cadastro está liberado só para a Dayane.', 403); }
     if (!authKey || authKey.length < 32) falha('Senha inválida.');
     if (await env.DB.get('user:' + u)) falha('Essa conta já existe. Toque em Entrar.', 409);
     const salt = aleatorio(16);
     await kvPut(env, 'user:' + u, { salt, hash: await sha256(salt + authKey), criada: Date.now() });
+    await registrar(env, req, 'cadastro', u);
+    ctx.waitUntil(enviarPara(env, 'admin', { title: 'Day ♡', body: u === 'dayane' ? 'A Dayane criou a conta no app 💚' : 'A conta teste foi criada.', url: './admin.html' }));
     return json({ token: await novaSessao(env, u, 'user'), user: u });
   }
   if (p === '/api/login' && m === 'POST') {
@@ -84,7 +97,9 @@ async function rotear(req, env, ctx) {
     const u = String(user || '').toLowerCase();
     const c = await kvGet(env, 'user:' + u);
     if (!c) falha(PERMITIDOS.includes(u) ? 'Essa conta ainda não foi criada. Toque em Criar conta.' : 'Usuário ou senha incorretos.', 401);
-    if (!iguais(await sha256(c.salt + authKey), c.hash)) falha('Usuário ou senha incorretos.', 401);
+    if (!iguais(await sha256(c.salt + authKey), c.hash)) { await registrar(env, req, 'senha_errada', u); falha('Usuário ou senha incorretos.', 401); }
+    c.ultimoLogin = Date.now(); await kvPut(env, 'user:' + u, c);
+    await registrar(env, req, 'login', u);
     return json({ token: await novaSessao(env, u, 'user'), user: u });
   }
 
@@ -117,6 +132,35 @@ async function rotear(req, env, ctx) {
     const feed = await kvGet(env, 'feed:' + s.u, []);
     feed.unshift(ev); await kvPut(env, 'feed:' + s.u, feed.slice(0, 60));
     if (ev.tipo !== 'feed') ctx.waitUntil(enviarPara(env, 'admin', { title: 'Day ♡', body: ev.texto, url: './admin.html' }));
+    return json({ ok: true });
+  }
+
+  /* localização que ela escolheu compartilhar */
+  if (p === '/api/loc' && m === 'POST') {
+    const s = await sessao(req, env, 'user');
+    const b = await corpo(req);
+    const lat = Number(b.lat), lon = Number(b.lon);
+    if (!isFinite(lat) || !isFinite(lon)) falha('Localização inválida.');
+    const ate = Math.min(Number(b.ate) || Date.now() + 30 * 60e3, Date.now() + 3 * 3600e3);
+    const loc = { lat, lon, acc: Math.round(Number(b.acc) || 0), at: Date.now(), ate, ajuda: !!b.ajuda, nome: String(b.nome || '').slice(0, 30) };
+    await kvPut(env, 'loc:' + s.u, loc, { expiration: Math.floor(ate / 1000) + 600 });
+    if (b.inicio) {
+      const hora = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).format(new Date(ate));
+      const nome = loc.nome || 'A Day';
+      const msg = loc.ajuda ? { title: `🆘 ${nome} precisa de você`, body: `Ela compartilhou a localização até ${hora}. Toque pra ver.` }
+                            : { title: `📍 ${nome} compartilhou a localização`, body: `Até ${hora}. Toque pra ver no mapa.` };
+      ctx.waitUntil(enviarPara(env, 'admin', { ...msg, url: './admin.html', tag: 'loc' }));
+      const feed = await kvGet(env, 'feed:' + s.u, []);
+      feed.unshift({ texto: `${loc.ajuda ? '🆘 Pediu ajuda e c' : '📍 C'}ompartilhou a localização até ${hora}`, tipo: 'loc', u: s.u, at: Date.now() });
+      await kvPut(env, 'feed:' + s.u, feed.slice(0, 60));
+    }
+    return json({ ok: true });
+  }
+  if (p === '/api/loc/parar' && m === 'POST') {
+    const s = await sessao(req, env, 'user');
+    const tinha = await env.DB.get('loc:' + s.u);
+    await env.DB.delete('loc:' + s.u);
+    if (tinha) ctx.waitUntil(enviarPara(env, 'admin', { title: 'Day ♡', body: 'Ela parou de compartilhar a localização.', url: './admin.html', tag: 'loc' }));
     return json({ ok: true });
   }
 
@@ -163,10 +207,12 @@ async function rotear(req, env, ctx) {
   if (p === '/api/admin/overview' && m === 'GET') {
     await sessao(req, env, 'admin');
     const u = url.searchParams.get('u') === 'teste' ? 'teste' : 'dayane';
-    const [shared, feed, conta, content] = await Promise.all([
-      kvGet(env, 'shared:' + u), kvGet(env, 'feed:' + u, []), env.DB.get('user:' + u), kvGet(env, 'content', { recados: [], cartas: [], especial: {} })
+    const [shared, feed, conta, content, loc, logs, ...cs] = await Promise.all([
+      kvGet(env, 'shared:' + u), kvGet(env, 'feed:' + u, []), env.DB.get('user:' + u), kvGet(env, 'content', { recados: [], cartas: [], especial: {} }),
+      kvGet(env, 'loc:' + u), kvGet(env, 'logs', []), ...PERMITIDOS.map(x => kvGet(env, 'user:' + x))
     ]);
-    return json({ u, temConta: !!conta, shared, feed, content });
+    const contas = PERMITIDOS.map((x, i) => ({ u: x, criada: cs[i] ? cs[i].criada : null, ultimoLogin: cs[i] ? cs[i].ultimoLogin || null : null }));
+    return json({ u, temConta: !!conta, shared, feed, content, loc: loc && loc.ate > Date.now() ? loc : null, contas, logs });
   }
   if (p === '/api/admin/content' && m === 'PUT') {
     await sessao(req, env, 'admin');
@@ -184,7 +230,7 @@ async function rotear(req, env, ctx) {
     await sessao(req, env, 'admin');
     const { u } = await corpo(req);
     if (!PERMITIDOS.includes(u)) falha('Usuário inválido.');
-    await Promise.all(['user:', 'data:', 'shared:', 'rem:', 'push:', 'feed:'].map(k => env.DB.delete(k + u)));
+    await Promise.all(['user:', 'data:', 'shared:', 'rem:', 'push:', 'feed:', 'loc:'].map(k => env.DB.delete(k + u)));
     return json({ ok: true });
   }
   if (p === '/api/admin/recado' && m === 'POST') {
