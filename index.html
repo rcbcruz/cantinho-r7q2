@@ -361,6 +361,8 @@ aside.on{transform:none}
 .wzbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 0 20px}
 .step{animation:stepIn .45s cubic-bezier(.2,.8,.2,1) both}
 .step.back{animation-name:stepBack}
+.step.fixo,.step.fixo .stag > *{animation:none}
+.step.fixo .opt.sel:not(.agora) .em,.step.fixo .opt.sel:not(.agora) .ck{animation:none}
 @keyframes stepIn{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
 @keyframes stepBack{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
 .step h1{font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin:0}
@@ -1647,24 +1649,37 @@ function abrirLocal(){
 }
 function fecharLocal(){ document.getElementById('locSheet').classList.remove('on'); document.getElementById('locScrim').classList.remove('on'); }
 function locAtivo(){ const l = LS.get(LOCK()); return l && l.ate > Date.now() ? l : null; }
-function pegarPosicao(){
-  return new Promise((ok, erro) => navigator.geolocation.getCurrentPosition(ok, erro, { enableHighAccuracy:true, timeout:20000, maximumAge:15000 }));
+/* espera o GPS travar: devolve a melhor posição em até ~20s (ou antes, se ficar precisa) */
+function pegarPosicao(aoMelhorar){
+  return new Promise((ok, erro) => {
+    let melhor = null, fim = false;
+    const terminar = () => { if (fim) return; fim = true; navigator.geolocation.clearWatch(id); clearTimeout(t); melhor ? ok(melhor) : erro(new Error('Não deu pra achar sua localização. Ligue a localização do celular.')); };
+    const id = navigator.geolocation.watchPosition(pos => {
+      if (!melhor || pos.coords.accuracy < melhor.coords.accuracy) { melhor = pos; if (aoMelhorar) aoMelhorar(Math.round(pos.coords.accuracy)); }
+      if (pos.coords.accuracy <= 30) terminar();
+    }, e => { if (e.code === 1) { fim = true; navigator.geolocation.clearWatch(id); clearTimeout(t); erro(e); } },
+      { enableHighAccuracy:true, maximumAge:0, timeout:25000 });
+    const t = setTimeout(terminar, 20000);
+  });
 }
+const AVISO_PRECISAO = 'Sua localização está aproximada. No Android: Configurações → Localização → ligue "Precisão de localização do Google", e em Apps → Chrome → Permissões → Local, ative "Usar local exato".';
 async function enviarPosicao(pos, extra = {}){
   const l = locAtivo(); if (!l) return;
   const c = pos.coords;
   await api('/api/loc', { method:'POST', body:{ lat:c.latitude, lon:c.longitude, acc:c.accuracy, ate:l.ate, ajuda:l.ajuda, nome:S.name, ...extra } });
-  locUlt = { lat:c.latitude, lon:c.longitude, t:Date.now() };
+  locUlt = { lat:c.latitude, lon:c.longitude, t:Date.now(), acc:c.accuracy };
 }
 async function comecarLocal(){
-  const btn = document.querySelector('#locSheet .btn.coral:last-of-type');
-  if (btn){ btn.disabled = true; btn.textContent = 'Pegando sua localização…'; }
+  const btn = [...document.querySelectorAll('#locSheet .btn.coral')].pop();
+  if (btn){ btn.disabled = true; btn.textContent = 'Procurando o GPS…'; }
   try {
-    const pos = await pegarPosicao();
+    const pos = await pegarPosicao(m => { if (btn) btn.textContent = m <= 30 ? `Achei! (±${m} m)` : `Melhorando a precisão… ±${m >= 1000 ? (m/1000).toFixed(1) + ' km' : m + ' m'}`; });
+    if (pos.coords.accuracy > 300) setTimeout(() => alertaPrecisao(Math.round(pos.coords.accuracy)), 400);
     LS.set(LOCK(), { ate: Date.now() + locDur * 60e3, ajuda: locSOS });
     await enviarPosicao(pos, { inicio:true });
-    fecharLocal(); vigiarLocal(); barraLocal();
-    toast(locSOS ? '🆘 O Rorô foi avisado' : '📍 Localização compartilhada');
+    if (pos.coords.accuracy <= 300) fecharLocal();
+    vigiarLocal(); barraLocal();
+    if (pos.coords.accuracy <= 300) toast(locSOS ? '🆘 O Rorô foi avisado' : `📍 Compartilhada (±${Math.round(pos.coords.accuracy)} m)`);
     if (navigator.vibrate) navigator.vibrate(30);
   } catch(e){
     LS.del(LOCK());
@@ -1672,13 +1687,31 @@ async function comecarLocal(){
     if (btn){ btn.disabled = false; btn.textContent = 'Compartilhar agora'; }
   }
 }
+function alertaPrecisao(m){
+  document.getElementById('locSheet').innerHTML = `<div class="grab"></div><h3>📍 Localização aproximada</h3>
+    <div class="date">O celular só conseguiu uma posição com margem de ±${m >= 1000 ? (m/1000).toFixed(1) + ' km' : m + ' m'}. O Rorô já recebeu, mas pode não ser o lugar exato.</div>
+    <div class="hint" style="font-size:14px;margin-top:12px">${AVISO_PRECISAO}</div>
+    <button class="btn coral" onclick="atualizarAgora()">Tentar de novo com GPS</button>
+    <button class="btn sec2" onclick="fecharLocal()">Ok</button>`;
+  document.getElementById('locSheet').classList.add('on'); document.getElementById('locScrim').classList.add('on');
+}
+async function atualizarAgora(){
+  const btn = [...document.querySelectorAll('#locSheet .btn.coral')].pop();
+  if (btn){ btn.disabled = true; btn.textContent = 'Procurando o GPS…'; }
+  try {
+    const pos = await pegarPosicao(m => { if (btn) btn.textContent = `Melhorando a precisão… ±${m >= 1000 ? (m/1000).toFixed(1) + ' km' : m + ' m'}`; });
+    await enviarPosicao(pos);
+    if (pos.coords.accuracy > 300) alertaPrecisao(Math.round(pos.coords.accuracy)); else { fecharLocal(); toast(`📍 Atualizado (±${Math.round(pos.coords.accuracy)} m)`); }
+  } catch(e){ toast(e.message || 'Não deu pra atualizar'); fecharLocal(); }
+}
 function vigiarLocal(){
   if (locWatch != null) navigator.geolocation.clearWatch(locWatch);
   locWatch = navigator.geolocation.watchPosition(pos => {
     const c = pos.coords, agora = Date.now();
+    if (locUlt && locUlt.acc && c.accuracy > Math.max(150, locUlt.acc * 3) && agora - locUlt.t < 300000) return; // leitura bem pior: ignora
     const andou = locUlt ? Math.hypot((c.latitude - locUlt.lat) * 111000, (c.longitude - locUlt.lon) * 111000 * Math.cos(c.latitude * Math.PI / 180)) : 999;
     if (!locUlt || (agora - locUlt.t > 45000 && andou > 25) || agora - locUlt.t > 120000) enviarPosicao(pos).catch(() => {});
-  }, () => {}, { enableHighAccuracy:true, maximumAge:20000 });
+  }, () => {}, { enableHighAccuracy:true, maximumAge:5000 });
   clearInterval(locTimer);
   locTimer = setInterval(() => { if (!locAtivo()) pararLocal(true); else barraLocal(); }, 20000);
 }
@@ -1695,7 +1728,8 @@ function barraLocal(){
   if (!l){ b.classList.add('hide'); return; }
   const h = new Date(l.ate); const hm = `${pad(h.getHours())}:${pad(h.getMinutes())}`;
   b.className = 'locbar' + (l.ajuda ? ' ajuda' : '');
-  b.innerHTML = `<i class="pulso"></i><span>${l.ajuda ? '🆘 Rorô avisado · ' : ''}Compartilhando até ${hm}</span><button onclick="pararLocal()">Parar</button>`;
+  const pr = locUlt && locUlt.acc ? ` · ±${locUlt.acc >= 1000 ? (locUlt.acc/1000).toFixed(1) + ' km' : Math.round(locUlt.acc) + ' m'}` : '';
+  b.innerHTML = `<i class="pulso"></i><span>${l.ajuda ? '🆘 Rorô avisado · ' : ''}Até ${hm}${pr}</span><button onclick="atualizarAgora()" aria-label="Atualizar localização">↻</button><button onclick="pararLocal()">Parar</button>`;
 }
 function retomarLocal(){
   if (!USER) return;
@@ -1902,7 +1936,7 @@ function baixarAlarme(){
 }
 
 /* ---------- assistente de configuração ---------- */
-let W = null, wzI = 0, wzDir = 1;
+let W = null, wzI = 0, wzDir = 1, wzUltimo = null, wzToque = null;
 const CK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const MODS = [
   ['ac','💊','Lembrete do AC','Avisa no horário e marca o comprimido'],
@@ -1912,6 +1946,7 @@ const MODS = [
   ['nos','💌','Cartinhas','Recadinhos do Rorô pra abrir quando precisar']
 ];
 function wzIniciar(){
+  wzUltimo = null;
   W = { name: PERMITIDOS[USER] || '', mods:{ ac:true, ciclo:true, tarefas:true, agua:true, nos:true },
         time:'21:00', active:21, pause:7, tipo:'21-7', pos:1, lastPeriod:'', cycleLen:28,
         share:{ alertas:false, humor:false, ac:false, ciclo:false, rotina:false } };
@@ -1941,7 +1976,7 @@ function wzRender(){
   nx.textContent = p === 'oi' ? 'Vamos lá' : p === 'pronto' ? 'Abrir meu app' : 'Continuar';
   nx.disabled = p === 'mods' && !Object.values(W.mods).some(Boolean);
   const nome = W.name || 'Day';
-  const opt = (sel, em, t, sub, fn, cls='') => `<button class="opt ${cls} ${sel?'sel':''}" onclick="${fn}">
+  const opt = (sel, em, t, sub, fn, cls='') => `<button class="opt ${cls} ${sel?'sel':''} ${fn===wzToque?'agora':''}" onclick="${fn}">
       <span class="ck">${CK}</span><span class="em">${em}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
   let h = '';
   if (p === 'oi') h = `
@@ -2023,14 +2058,17 @@ function wzRender(){
     </div>`;
     setTimeout(coracoes, 250);
   }
-  const body = document.getElementById('wzBody');
-  body.innerHTML = `<div class="step ${wzDir<0?'back':''}">${h}</div>`;
+  const body = document.getElementById('wzBody'), mesmo = p === wzUltimo;
+  const rolagem = window.scrollY;
+  body.innerHTML = `<div class="step ${mesmo ? 'fixo' : wzDir<0 ? 'back' : ''}">${h}</div>`;
+  if (mesmo) window.scrollTo(0, rolagem);
+  wzUltimo = p; wzToque = null;
   if (p === 'nome') setTimeout(() => { const i = document.getElementById('wzName'); if (i && !i.value) i.focus(); }, 350);
 }
-function wzShare(k){ W.share[k] = !W.share[k]; if (navigator.vibrate) navigator.vibrate(12); wzRender(); }
-function wzMod(k){ wzSalvarCampos(); W.mods[k] = !W.mods[k]; if (navigator.vibrate) navigator.vibrate(12); wzRender(); }
+function wzShare(k){ wzToque = `wzShare('${k}')`; W.share[k] = !W.share[k]; if (navigator.vibrate) navigator.vibrate(12); wzRender(); }
+function wzMod(k){ wzToque = `wzMod('${k}')`; wzSalvarCampos(); W.mods[k] = !W.mods[k]; if (navigator.vibrate) navigator.vibrate(12); wzRender(); }
 function wzTipo(t){
-  wzSalvarCampos(); W.tipo = t; [W.active, W.pause] = t.split('-').map(Number);
+  wzToque = `wzTipo('${t}')`; wzSalvarCampos(); W.tipo = t; [W.active, W.pause] = t.split('-').map(Number);
   if (W.pos > W.active + W.pause) W.pos = 1;
   if (navigator.vibrate) navigator.vibrate(12); wzRender();
 }

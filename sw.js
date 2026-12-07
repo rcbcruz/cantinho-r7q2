@@ -1,4 +1,4 @@
-const CACHE = 'day-v13';
+const CACHE = 'day-v14';
 const FILES = ['./', './index.html', './admin.html', './conteudo.js', './manifest.webmanifest', './manifest-admin.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './fonts/bricolage-400.woff2', './fonts/bricolage-500.woff2', './fonts/bricolage-600.woff2',

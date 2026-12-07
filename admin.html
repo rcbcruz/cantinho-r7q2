@@ -301,13 +301,14 @@ const hm = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.ge
 const haQuanto = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'agora há pouco' : m === 1 ? 'há 1 min' : `há ${m} min`; };
 function cartaoLoc(){
   const l = D.loc; if (!l) return '';
-  const d = .006, b = [l.lon - d * 1.6, l.lat - d, l.lon + d * 1.6, l.lat + d].map(x => x.toFixed(5)).join(',');
+  const d = Math.min(.08, Math.max(.004, (l.acc || 100) / 111000 * 2.2)), b = [l.lon - d * 1.6, l.lat - d, l.lon + d * 1.6, l.lat + d].map(x => x.toFixed(5)).join(',');
   const mapa = `https://www.openstreetmap.org/export/embed.html?bbox=${b}&layer=mapnik&marker=${l.lat.toFixed(6)},${l.lon.toFixed(6)}`;
   const nome = esc(l.nome || 'Day');
   return `<div class="loc ${l.ajuda?'sos':''}">
     <div class="cab"><i class="pulso"></i><b>${l.ajuda ? `🆘 ${nome} pediu ajuda` : `📍 ${nome} está compartilhando`}</b><span>até ${hm(l.ate)}</span></div>
     <iframe src="${mapa}" loading="lazy" title="Mapa"></iframe>
-    <div class="info">Atualizado ${haQuanto(l.at)}${l.acc ? ` · precisão de ~${l.acc} m` : ''}</div>
+    <div class="info">Atualizado ${haQuanto(l.at)}${l.acc ? ` · precisão de ~${l.acc >= 1000 ? (l.acc/1000).toFixed(1) + ' km' : l.acc + ' m'}` : ''}
+      ${l.acc > 300 ? '<br><b style="color:#C8323F">⚠️ Localização aproximada: o celular dela não pegou o GPS. Peça pra ela tocar em ↻ ou ativar a localização precisa.</b>' : ''}</div>
     <div class="acts"><a href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}" target="_blank" rel="noopener">Abrir no Google Maps</a></div>
   </div>`;
 }
