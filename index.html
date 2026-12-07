@@ -12,11 +12,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Day ♡">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#122019" media="(prefers-color-scheme: dark)">
 <style>
-:root{
+@font-face{font-family:'Bricolage Grotesque';font-weight:400;font-display:swap;src:url(fonts/bricolage-400.woff2) format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:500;font-display:swap;src:url(fonts/bricolage-500.woff2) format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:600;font-display:swap;src:url(fonts/bricolage-600.woff2) format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:700;font-display:swap;src:url(fonts/bricolage-700.woff2) format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:800;font-display:swap;src:url(fonts/bricolage-800.woff2) format('woff2')}
+@font-face{font-family:'Caveat';font-weight:500;font-display:swap;src:url(fonts/caveat-500.woff2) format('woff2')}
+@font-face{font-family:'Caveat';font-weight:700;font-display:swap;src:url(fonts/caveat-700.woff2) format('woff2')}
+:root{--side:#1F3A2B; --btn:#1F3A2B; --field:#FFFFFF;
   --blush:#E9F3E7; --paper:#FFFFFF; --plum:#1F3A2B; --plum2:#5C7A68; --plum3:#9DB5A6; --coral:#D9536A;
   --berry:#2F8F57; --berry-soft:#D3EDD9; --lilac:#A895E0; --lilac-soft:#ECE6FB;
   --mint:#2F8F57; --mint-soft:#D3EDD9; --foil:#E9E5EC; --line:#D3E3D3; --warn:#C8323F;
@@ -33,7 +38,7 @@ button{font-family:inherit;color:inherit}
 .hide{display:none!important}
 
 /* ---------- abertura ---------- */
-#splash{position:fixed;inset:0;z-index:100;overflow:hidden;background:var(--plum);display:flex;flex-direction:column;
+#splash{position:fixed;inset:0;z-index:100;overflow:hidden;background:var(--side);display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:18px;transition:opacity .5s ease}
 #splash.out{opacity:0;pointer-events:none}
 #splash img{width:104px;height:104px;border-radius:26px;animation:pop .7s cubic-bezier(.3,1.5,.5,1) both}
@@ -61,7 +66,7 @@ main{padding:4px 20px calc(var(--bot) + 40px);max-width:560px;margin:0 auto}
 /* menu lateral */
 .scrim{position:fixed;inset:0;background:rgba(31,58,43,.35);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.on{opacity:1;pointer-events:auto}
-aside{position:fixed;top:0;bottom:0;left:0;width:min(300px,84vw);z-index:50;background:var(--plum);color:#EAF5EC;
+aside{position:fixed;top:0;bottom:0;left:0;width:min(300px,84vw);z-index:50;background:var(--side);color:#EAF5EC;
   transform:translateX(-102%);transition:transform .28s cubic-bezier(.3,.8,.3,1);display:flex;flex-direction:column;
   padding:calc(var(--top) + 22px) 14px calc(var(--bot) + 18px)}
 aside.on{transform:none}
@@ -180,7 +185,7 @@ aside.on{transform:none}
 .b.t{background:radial-gradient(circle,#CBD6C9 0 58%,#B6C4B3 100%);box-shadow:inset 0 3px 6px rgba(31,58,43,.2);color:#fff}
 .b.t::before{content:'';width:42%;height:42%;border-radius:50%;background:var(--mint);grid-area:1/1}
 .b.t span{display:none}
-.b.m{background:#fff;box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
+.b.m{background:var(--field);box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
 .b.p{background:var(--lilac-soft);box-shadow:none;color:var(--lilac)}
 .b.today{box-shadow:0 0 0 3px var(--plum)}
 .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:13px;color:var(--plum2)}
@@ -193,13 +198,13 @@ aside.on{transform:none}
 /* ---------- botões / formulário ---------- */
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border-radius:16px;border:none;
   font-size:16px;font-weight:600;cursor:pointer;margin-top:12px}
-.btn.pri{background:var(--plum);color:#fff}
+.btn.pri{background:var(--btn);color:#fff}
 .btn.sec2{background:var(--paper);color:var(--plum)}
 .btn.dng{background:none;color:var(--warn);font-weight:500}
 .form{background:var(--paper);border-radius:20px;padding:6px 18px 18px;margin-top:14px}
 .form label{display:block;font-size:14px;color:var(--plum2);margin:16px 0 6px}
 .form input,.form select{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);font:inherit;
-  background:#fff;color:var(--plum);appearance:none;-webkit-appearance:none}
+  background:var(--field);color:var(--plum);appearance:none;-webkit-appearance:none}
 .form select{background-image:linear-gradient(45deg,transparent 50%,var(--plum2) 50%),linear-gradient(135deg,var(--plum2) 50%,transparent 50%);
   background-position:calc(100% - 20px) 55%,calc(100% - 15px) 55%;background-size:5px 5px;background-repeat:no-repeat}
 .two{display:flex;gap:10px}.two>div{flex:1}
@@ -219,11 +224,11 @@ aside.on{transform:none}
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
 .sheet h3{margin:0 0 4px;font-size:20px}
 .emojis{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.emojis button{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:22px;cursor:pointer}
+.emojis button{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);font-size:22px;cursor:pointer}
 .emojis button.sel{border-color:var(--berry);background:var(--berry-soft)}
 
 .toast{position:fixed;left:50%;bottom:calc(var(--bot) + 24px);transform:translate(-50%,30px);opacity:0;z-index:90;
-  background:var(--plum);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;transition:.25s;pointer-events:none}
+  background:var(--side);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;transition:.25s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .heart{position:fixed;font-size:24px;pointer-events:none;z-index:95;animation:up 1.5s ease-out forwards}
 @keyframes up{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-240px) scale(1.25)}}
@@ -273,18 +278,18 @@ aside.on{transform:none}
 .cal .d .dot{position:absolute;top:4px;right:6px;width:6px;height:6px;border-radius:50%;background:#7C6BC4}
 .sheet.tall{max-height:88vh;overflow:auto}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chipb{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:9px 14px;font-size:15px;cursor:pointer}
+.chipb{border:1.5px solid var(--line);background:var(--field);color:var(--plum);border-radius:99px;padding:9px 14px;font-size:15px;cursor:pointer}
 .chipb.sel{background:var(--coral-soft);border-color:var(--coral);color:#9B2F43;font-weight:600}
 .sheet .lab{font-size:14px;color:var(--plum2);margin-top:18px}
-.sheet textarea{width:100%;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;color:var(--plum);min-height:70px;resize:vertical}
+.sheet textarea{background:var(--field);width:100%;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;color:var(--plum);min-height:70px;resize:vertical}
 
 /* nós */
 .together{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:var(--paper);padding:7px 13px;
   border-radius:99px;font-size:14px;color:var(--coral);font-weight:600;border:none;cursor:pointer}
-.party{margin-top:18px;border-radius:24px;padding:20px;background:var(--plum);color:#fff;text-align:center}
+.party{margin-top:18px;border-radius:24px;padding:20px;background:var(--side);color:#fff;text-align:center}
 .party b{display:block;font-size:22px}
 .party span{font-family:var(--hand);font-size:25px;color:#F7B3BC}
-.nosHero{background:var(--plum);color:#fff;border-radius:28px;padding:30px 22px 26px;text-align:center;position:relative;overflow:hidden;margin-top:10px}
+.nosHero{background:var(--side);color:#fff;border-radius:28px;padding:30px 22px 26px;text-align:center;position:relative;overflow:hidden;margin-top:10px}
 .nosHero .lily{position:absolute;width:150px;opacity:.14}
 .nosHero .n{font-size:72px;font-weight:800;letter-spacing:-.045em;line-height:1;position:relative}
 .nosHero .l{color:#A9C7B4;margin-top:6px;position:relative}
@@ -319,7 +324,7 @@ aside.on{transform:none}
 .cup:active{transform:scale(.92)}
 
 /* entrar / cadastro */
-#auth{min-height:100%;display:flex;flex-direction:column;background:var(--plum)}
+#auth{min-height:100%;display:flex;flex-direction:column;background:var(--side)}
 #auth .top{position:relative;overflow:hidden;flex:none;padding:calc(var(--top) + 48px) 24px 70px;text-align:center;color:#fff}
 #auth .top .lily{position:absolute;opacity:.16}
 #auth .top .a1{width:200px;left:-70px;bottom:-40px;transform:rotate(30deg)}
@@ -379,7 +384,7 @@ aside.on{transform:none}
 .opt b{display:block;font-size:17px;margin-top:10px}
 .opt small{display:block;color:var(--plum2);font-size:13.5px;margin-top:2px;line-height:1.3}
 .opt .ck{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);
-  display:grid;place-items:center;background:#fff}
+  display:grid;place-items:center;background:var(--field)}
 .opt .ck svg{width:14px;height:14px;opacity:0}
 .opt.sel{border-color:var(--berry);background:#F4FBF5}
 .opt.sel .ck{background:var(--berry);border-color:var(--berry);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
@@ -408,6 +413,49 @@ aside.on{transform:none}
 .wzfoot .btn{margin-top:0;padding:18px;font-size:17px;border-radius:18px}
 .wzfoot .btn:disabled{opacity:.4}
 .skip{display:block;margin:10px auto 0;border:none;background:none;color:var(--plum2);font-size:15px;cursor:pointer;padding:8px}
+
+/* papel continua papel no modo escuro */
+.note,.letter,.env{--plum:#1F3A2B;--plum2:#5C7A68}
+/* configurações extras */
+.switch{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.switch:last-child{border-bottom:none}
+.switch .em{font-size:24px;width:30px;text-align:center}
+.switch b{display:block;font-size:16px}
+.switch small{display:block;color:var(--plum2);font-size:13.5px;line-height:1.3}
+.switch input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;margin-left:auto;cursor:pointer;transition:background .2s}
+.switch input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.switch input:checked{background:var(--berry)}
+.switch input:checked::after{transform:translateX(20px)}
+.notif{display:flex;align-items:center;gap:14px;background:var(--paper);border-radius:20px;padding:16px;margin-top:14px}
+.notif .em{font-size:28px}
+.notif div{flex:1}
+.notif b{display:block}
+.notif small{color:var(--plum2);font-size:13.5px}
+.notif button{border:none;background:var(--berry);color:#fff;font-weight:600;border-radius:12px;padding:10px 14px;cursor:pointer;font-size:15px}
+.special{margin:34px 4px 0}
+.special .lbl b{color:var(--coral)}
+
+@media (prefers-color-scheme:dark){
+  :root{--blush:#122019;--paper:#1B2E23;--plum:#E6F1E8;--plum2:#A3BCAC;--plum3:#6D8A78;--line:#2B4536;
+    --berry:#3FA867;--berry-soft:#1F4A31;--mint-soft:#1F4A31;--lilac-soft:#2C2846;--coral-soft:#4A2329;
+    --side:#0B1510;--btn:#2F8F57;--field:#15261C}
+  .topbar{background:rgba(18,32,25,.86)}
+  .foil,.blister,.pick{background:linear-gradient(135deg,#243A2D 0%,#1A2C21 45%,#26392C 60%,#18291F 100%);box-shadow:none}
+  .bubble{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.16) 0 45%,rgba(255,255,255,.06) 70%,rgba(0,0,0,.2) 100%);
+    box-shadow:inset 0 -10px 22px rgba(0,0,0,.25),inset 0 6px 10px rgba(255,255,255,.12),0 10px 24px rgba(0,0,0,.3)}
+  .bubble:not(.taken)::before{background:rgba(255,255,255,.3)}
+  .bubble.taken{background:radial-gradient(circle,#2E4537 0 58%,#263B2E 100%)}
+  .b{background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.22) 0 18%,rgba(255,255,255,.06) 40%,rgba(0,0,0,.15) 100%)}
+  .b.t{background:radial-gradient(circle,#2E4537 0 58%,#263B2E 100%)}
+  .cycHero{background:radial-gradient(circle at 50% 0%,#3A2329 0,#22171B 70%)}
+  .cycHero .big,.tag,.chipb.sel,.hintcard{color:#F7B3BC}
+  .cal .d.tpm{background:#463B1C}.cal .d.f-leve{background:#6B3440}
+  .chip.late{background:#4A2329;color:#F7B3BC}.chip.ok{color:#CFC4F5}
+  .seg{background:#1B2E23}.seg button.on{background:#2B4536}
+  .opt.sel{background:#1E3A29}
+  .composer{background:linear-gradient(rgba(18,32,25,0),var(--blush) 35%)}
+  .alert{background:var(--paper)}
+}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -449,7 +497,7 @@ aside.on{transform:none}
       <button class="btn pri" id="aBtn" type="submit" style="margin-top:20px">Entrar</button>
     </form>
     <div class="authfoot"><button id="aForgot" onclick="esqueci()">Esqueci minha senha</button></div>
-    <div class="lock"><span>🔒</span><span id="aNote">Seus dados ficam guardados só neste celular, protegidos pela sua senha.</span></div>
+    <div class="lock"><span>🔒</span><span id="aNote">Seus registros ficam criptografados com a sua senha. Nem o Rorô consegue ler, só o que você escolher mostrar pra ele.</span></div>
   </div></div>
 </div>
 
@@ -514,52 +562,12 @@ aside.on{transform:none}
 
 <div class="toast" id="toast"></div>
 
+<script src="conteudo.js"></script>
 <script>
 /* ============================================================
    Recadinhos do Rorô — um por dia, em rodízio. Edite à vontade 💌
    ============================================================ */
-const RECADOS = [
-  'Orgulho de você, que cuida de si todo dia.',
-  'Você é incrível até nas pequenas coisas.',
-  'Lembra de beber água também, tá? Te adoro.',
-  'Hoje é um ótimo dia pra você sorrir.',
-  'Fiz esse app pensando em você. Missão cumprida.',
-  'Você consegue tudo que colocar na cabeça.',
-  'Qualquer coisa, me chama. Tô sempre aqui.',
-  'Seu sorriso é meu lugar favorito.',
-  'Sorte a minha de ter você.',
-  'Se o dia pesar, lembra que alguém tá torcendo muito por você. Eu.',
-  'Você fica linda até com sono.',
-  'Obrigado por me deixar fazer parte da sua vida.',
-  'Descansa quando precisar. Você não precisa dar conta de tudo.',
-  'Mal posso esperar pra te ver de novo.',
-  'Você deixa tudo mais leve.',
-  'Tô com saudade. Sempre tô, na verdade.',
-  'Você é a melhor parte do meu dia.',
-  'Respira fundo. Vai dar tudo certo, e eu tô aqui.',
-  'Você merece todo o carinho do mundo. Começando pelo meu.',
-  'Cada dia com você é meu dia favorito.',
-  'Você é mais forte do que imagina.',
-  'Hoje eu pensei em você umas mil vezes.',
-  'Não esquece: você é muito amada.',
-  'Seu jeito de ser é a coisa mais bonita que eu conheço.',
-  'Bebe água, come direitinho e me manda um beijo.',
-  'Quando você ri, o mundo fica melhor.',
-  'Tô orgulhoso de quem você é.',
-  'Você é minha pessoa favorita.',
-  'Vai lá e arrasa. Depois me conta tudo.',
-  'Te amo hoje, amanhã e em todos os dias do calendário.'
-];
 const ZAP_RORO = '5511944825808';
-/* Cartinhas "Abra quando…" — edite os textos como quiser, Rorô */
-const CARTAS = [
-  { id:'saudade', quando:'com saudade', texto:'Oi, meu amor.\nSe você abriu essa, é porque tá com saudade. Eu também tô, pode ter certeza.\nFecha os olhos e imagina meu abraço bem apertado. Logo logo ele vem de verdade.\nEnquanto isso, me chama. Eu adoro quando você me chama.' },
-  { id:'triste', quando:'triste', texto:'Ei, linda.\nNem todo dia é bom, e tudo bem. Você não precisa estar bem o tempo todo.\nQuero que você saiba que eu tô do seu lado, em qualquer dia, do jeito que você estiver.\nSe quiser conversar, eu escuto. Se quiser só ficar quietinha, eu fico junto.' },
-  { id:'colica', quando:'com cólica', texto:'Ai, amor, sinto muito.\nCompressa morninha na barriga, um chá quentinho, cobertor e uma série boa. Pode ficar de pijama o dia todo.\nSe a dor estiver muito forte, procura sua médica, tá?\nQueria estar aí fazendo carinho. Considera esse bilhete um cafuné.' },
-  { id:'estresse', quando:'estressada', texto:'Respira comigo: puxa o ar devagar... solta.\nVocê dá conta de muito mais coisa do que imagina, mas não precisa dar conta de tudo hoje.\nUma coisa de cada vez. E quando terminar, eu quero comemorar com você.' },
-  { id:'sono', quando:'sem sono', texto:'Ainda acordada, é?\nLarga o celular um pouquinho (depois de ler isso, claro), respira fundo e pensa em alguma coisa boa que a gente já viveu junto.\nEu tô torcendo pra você ter um sono gostoso e sonhar comigo. Boa noite, meu amor.' },
-  { id:'amor', quando:'em dúvida do meu amor', texto:'Muito.\nMais do que cabe nesse app, mais do que eu consigo explicar.\nVocê faz meus dias serem melhores só por existir neles.\nObrigado por ser você.' }
-];
 const LIGACOES = { 'Cólica':'colica', 'Triste':'triste', 'Ansiosa':'estresse', 'Irritada':'estresse', 'Sensível':'saudade' };
 
 const ICONS = {
@@ -570,26 +578,135 @@ const EMOJIS = ['📚','🏠','🛒','💼','💪','✈️','🎁','🐾','💅'
 
 /* ---------- dados ---------- */
 /* ---------- contas ----------
-   Só estes usuários podem se cadastrar. A Dayane é a dona do app; "teste" é pra testar. */
+   Só "dayane" e "teste" podem se cadastrar (o servidor confere).
+   A senha nunca sai do celular: o app manda só uma chave derivada dela,
+   e o backup vai criptografado com outra chave que só ela tem. */
+const API = 'API_URL_AQUI';
 const PERMITIDOS = { dayane: 'Day', teste: 'Teste' };
 const LS = {
   get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
   del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
-const contas = () => LS.get('day-contas') || {};
 let USER = null, KEY = null, S = null;
+const SESS = () => LS.get('day-sessao');
 const normUser = u => u.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'');
-async function hashSenha(senha, salt){
-  const data = new TextEncoder().encode(salt + '::' + senha);
-  const buf = await crypto.subtle.digest('SHA-256', data);
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+const toHex = a => [...a].map(b => b.toString(16).padStart(2,'0')).join('');
+const toB64 = a => { let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return btoa(s); };
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64uBytes = s => fromB64(s.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((s.length + 3) % 4));
+async function pbkdf2(senha, sal){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt: new TextEncoder().encode(sal), iterations:150000 }, base, 256));
+}
+async function api(path, { method = 'GET', body, auth = true } = {}){
+  const s = SESS(), h = { 'Content-Type':'application/json' };
+  if (auth && s) h.Authorization = 'Bearer ' + s.token;
+  let r;
+  try { r = await fetch(API + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined }); }
+  catch(e){ const er = new Error('Sem conexão com a internet. Tente de novo.'); er.rede = true; throw er; }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok){ const e = new Error(j.erro || 'Algo deu errado. Tente de novo.'); e.status = r.status; throw e; }
+  return j;
+}
+async function chaveCripto(){
+  const raw = LS.get('day-ek:' + USER);
+  return raw ? crypto.subtle.importKey('raw', fromB64(raw), 'AES-GCM', false, ['encrypt','decrypt']) : null;
+}
+async function cifrarDados(obj){
+  const k = await chaveCripto(); if (!k) return null;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify(obj))));
+  return { iv: toB64(iv), ct: toB64(ct) };
+}
+async function decifrarDados(b){
+  const k = await chaveCripto();
+  const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv: fromB64(b.iv) }, k, fromB64(b.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
 }
 function carregarUsuario(u){
-  USER = u; KEY = u === 'dayane' ? 'ac-day-v1' : 'ac-day-' + u;
+  USER = u; KEY = 'day-data:' + u;
   S = LS.get(KEY); migrar();
 }
-const gravar = () => { if (KEY) LS.set(KEY, S); };
+let syncT;
+function agendarSync(){ clearTimeout(syncT); syncT = setTimeout(sincronizar, 2000); }
+async function sincronizar(){
+  if (!S || !S.setup || !SESS() || !USER) return;
+  try {
+    await api('/api/state', { method:'PUT', body:{ blob: await cifrarDados(S), updatedAt: S.updatedAt || Date.now(), shared: resumo(), rem: lembrete() } });
+    LS.set('day-sync:' + USER, Date.now());
+  } catch(e){ if (e.status === 401) toast('Faça login de novo pra salvar na nuvem'); }
+}
+async function puxar(){
+  try {
+    const r = await api('/api/state');
+    if (r.blob && (!S || !S.setup || (r.updatedAt || 0) > (S.updatedAt || 0))){
+      S = await decifrarDados(r.blob); migrar(); LS.set(KEY, S); return true;
+    }
+  } catch(e){}
+  return false;
+}
+let CONTEUDO = null;
+async function puxarConteudo(){
+  try { CONTEUDO = await api('/api/content'); LS.set('day-content', CONTEUDO); } catch(e){}
+}
+const recadosAtivos = () => { const c = CONTEUDO || LS.get('day-content'); return c && c.recados && c.recados.length ? c.recados : RECADOS; };
+const cartasAtivas = () => { const c = CONTEUDO || LS.get('day-content'); return c && c.cartas && c.cartas.length ? c.cartas : CARTAS; };
+const recadoEspecial = k => { const c = CONTEUDO || LS.get('day-content'); return c && c.especial ? c.especial[k] : null; };
+const PALAVRA = { saudade:'saudade', triste:'triste', colica:'cólica', estresse:'estress', sono:'sono', amor:'amor' };
+function achaCarta(id){
+  const cs = cartasAtivas();
+  return cs.find(c => c.id === id) || cs.find(c => PALAVRA[id] && c.quando.toLowerCase().includes(PALAVRA[id]));
+}
+function enviarEvento(texto, tipo){ if (SESS()) api('/api/event', { method:'POST', body:{ texto, tipo } }).catch(() => {}); }
+
+/* o que vai pro Rorô: só o que ela marcou em "O que o Rorô pode ver" */
+function resumo(){
+  const sh = S.share || {}, k = hojeK(), M = S.modules, r = { name: S.name, share: sh, dia: k };
+  if (sh.ac && M.ac && S.start){ const i = info(k); r.ac = { fase: i.fase, num: i.num || null, total: S.active, tomado: S.taken[k] || null, horario: S.time, seq: sequencia() }; }
+  if (sh.humor){ const l = S.log[k] || {}; r.humor = { mood: l.mood || [], sym: l.sym || [] }; }
+  if (sh.ciclo && M.ciclo){ const st = cicloStatus(); r.ciclo = { tit: st.tit, sub: st.sub, flow: (S.log[k] || {}).flow || null }; }
+  if (sh.rotina){
+    const dia = tarefasDe('dia');
+    r.rotina = { agua: M.agua ? (S.water[k] || 0) : null, tarefas: M.tarefas ? { feitas: dia.filter(t => t.done).length, total: dia.length } : null };
+  }
+  return r;
+}
+function lembrete(){
+  const M = S.modules;
+  return { ac: !!(M.ac && S.start), time: S.time, tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    active: S.active, pause: S.pause, start: S.start, takenDate: S.taken[hojeK()] ? hojeK() : null,
+    name: S.name, shareAc: !!(S.share && S.share.ac) };
+}
+
+/* notificações */
+const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const notifLigada = () => 'Notification' in window && Notification.permission === 'granted' && LS.get('day-push:' + USER);
+async function ativarNotificacoes(){
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)){
+    toast(ehIOS && !instalado() ? 'Primeiro adicione o app à tela de início' : 'Esse celular não aceita notificações'); return;
+  }
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted'){ toast('Notificações não foram permitidas'); return; }
+    const reg = await navigator.serviceWorker.ready;
+    const { chave } = await api('/api/vapid', { auth:false });
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: b64uBytes(chave) });
+    await api('/api/push', { method:'POST', body:{ sub: sub.toJSON() } });
+    LS.set('day-push:' + USER, true); toast('Notificações ligadas 🔔'); sincronizar();
+    if (S && S.setup) render(); else wzRender();
+  } catch(e){ toast(e.message || 'Não deu pra ligar as notificações'); }
+}
+function cartaoNotif(){
+  if (notifLigada()) return '';
+  const precisaInstalar = ehIOS && !instalado();
+  return `<div class="notif"><span class="em">🔔</span><div><b>Lembrete no horário</b>
+    <small>${precisaInstalar ? 'No iPhone, primeiro toque em Compartilhar → "Adicionar à Tela de Início" e abra o app por lá.' : 'Ative pra receber o aviso do AC e os recados do Rorô.'}</small></div>
+    ${precisaInstalar ? '' : '<button onclick="ativarNotificacoes()">Ativar</button>'}</div>`;
+}
+const gravar = () => { if (!KEY || !S) return; S.updatedAt = Date.now(); LS.set(KEY, S); agendarSync(); };
 function migrar(){
   if (!S) return;
   S.tasks = S.tasks || []; S.taken = S.taken || {}; S.log = S.log || {};
@@ -600,7 +717,7 @@ function migrar(){
   S.cycleLen = S.cycleLen || 28; S.periodLen = S.periodLen || 5;
   if (S.modules.nos === undefined) S.modules.nos = true;
   if (S.modules.agua === undefined) S.modules.agua = true;
-  S.water = S.water || {}; S.opened = S.opened || {};
+  S.water = S.water || {}; S.opened = S.opened || {}; S.share = S.share || {}; S.alerted = S.alerted || {};
 }
 
 /* ---------- datas ---------- */
@@ -734,7 +851,7 @@ function sugestaoCarta(k){
   const l = S.log[k]; if (!l) return '';
   const tags = [...(l.sym||[]), ...(l.mood||[])];
   const t = tags.find(x => LIGACOES[x]); if (!t) return '';
-  const c = CARTAS.find(x => x.id === LIGACOES[t]);
+  const c = achaCarta(LIGACOES[t]); if (!c) return '';
   return `<button class="hintcard" onclick="abrirCarta('${c.id}')">💌 O Rorô deixou uma cartinha pra quando você estiver ${c.quando}</button>`;
 }
 let mesCal = null;
@@ -834,6 +951,17 @@ function salvarRegistro(){
   if (vazio) delete S.log[reg.k];
   else S.log[reg.k] = { flow: reg.flow, sym: reg.sym, mood: reg.mood, note: reg.note };
   gravar(); fecharRegistro(); toast('Dia registrado'); render();
+  if (S.share.alertas && !vazio){
+    const NEG = { 'Triste':'triste', 'Ansiosa':'ansiosa', 'Irritada':'irritada', 'Sensível':'sensível', 'Cólica':'com cólica' };
+    const ja = S.alerted[reg.k] || [];
+    const novos = [...reg.mood, ...reg.sym].filter(x => NEG[x] && !ja.includes(x));
+    if (novos.length && reg.k === hojeK()){
+      S.alerted = { [reg.k]: [...ja, ...novos] }; gravar();
+      const lista = novos.map(x => NEG[x]);
+      const txt = lista.length > 1 ? lista.slice(0,-1).join(', ') + ' e ' + lista[lista.length-1] : lista[0];
+      enviarEvento(`${S.name} registrou que está ${txt}. Que tal mandar um carinho? 💚`, 'humor');
+    }
+  }
 }
 function limparRegistro(){ delete S.log[reg.k]; gravar(); fecharRegistro(); render(); }
 function fecharRegistro(){
@@ -852,7 +980,7 @@ function viewNos(){
       <div class="det">Um cantinho só nosso</div>
       <div class="l">Cartinhas pra quando precisar e um atalho pra me chamar</div>
     </div>`;
-  const envs = CARTAS.map(c => `<button class="env ${S.opened[c.id]?'open':''}" onclick="abrirCarta('${c.id}')">
+  const envs = cartasAtivas().map(c => `<button class="env ${S.opened[c.id]?'open':''}" onclick="abrirCarta('${c.id}')">
       <span class="seal">${S.opened[c.id] ? '✓' : '♥'}</span><span class="t">${c.quando}</span></button>`).join('');
   return `${hero}
     <div class="sec"><h3>Abra quando estiver…</h3></div>
@@ -861,11 +989,13 @@ function viewNos(){
     <button class="btn sec2" onclick="zap('Amor, me liga quando puder? 🥺')">📞 Pedir pra ele ligar</button>`;
 }
 function abrirCarta(id){
-  const c = CARTAS.find(x => x.id === id); if (!c) return;
+  const c = achaCarta(id); if (!c) return; id = c.id;
+  const primeira = S.opened[id] !== hojeK();
   S.opened[id] = hojeK(); gravar();
+  if (primeira && S.share.alertas) enviarEvento(`${S.name} abriu a cartinha "${c.quando}" 💌`);
   document.getElementById('letterSheet').innerHTML = `<div class="grab"></div>
-    <div class="letter"><div class="para">Abra quando estiver ${c.quando}</div><p>${esc(c.texto)}</p><div class="by">seu Rorô</div></div>
-    <button class="btn coral" onclick="zap('Abri a cartinha &quot;${c.quando}&quot; 🥹💗')">Responder pro Rorô</button>
+    <div class="letter"><div class="para">Abra quando estiver ${esc(c.quando)}</div><p>${esc(c.texto)}</p><div class="by">seu Rorô</div></div>
+    <button class="btn coral" onclick="zap('Abri a cartinha &quot;${esc(c.quando)}&quot; 🥹💗')">Responder pro Rorô</button>
     <button class="btn sec2" onclick="fecharCarta()">Fechar</button>`;
   document.getElementById('letterSheet').classList.add('on');
   document.getElementById('letterScrim').classList.add('on');
@@ -981,7 +1111,7 @@ function viewHoje(){
   const lista = dia.length
     ? `<div class="tasks">${pend.map(taskHTML).join('') || '<div class="empty"><b>Tudo feito hoje</b>Você arrasou.</div>'}</div>`
     : `<div class="tasks"><div class="empty"><b>Nada anotado ainda</b>Anote o que precisa fazer hoje.</div></div>`;
-  const recado = RECADOS[difDias('2026-01-01', k) % RECADOS.length];
+  const rl = recadosAtivos(), especial = recadoEspecial(k), recado = especial || rl[difDias('2026-01-01', k) % rl.length];
 
   const stats = [];
   if (M.ac) stats.push(`<button class="stat" onclick="ir('cartela')"><b>${seq}</b><span>${seq===1?'dia seguido':'dias seguidos'} sem esquecer</span></button>`);
@@ -989,14 +1119,15 @@ function viewHoje(){
   return `
     <div class="hello">${saud}, ${esc(S.name)}</div>
     <div class="date">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</div>
+    ${M.ac ? cartaoNotif() : ''}
     ${M.ac ? `<div class="foil">${hero}<svg class="lily" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50 L58 6 A44 44 0 1 1 42 6 Z" fill="#4FAF6E"/><path d="M50 50 L58 6 A44 44 0 1 1 42 6 Z" fill="none" stroke="#2F8F57" stroke-width="2"/><g stroke="#2F8F57" stroke-width="1.6" opacity=".55"><path d="M50 50 L20 20M50 50 L10 55M50 50 L25 85M50 50 L60 93M50 50 L88 75M50 50 L90 35"/></g></svg></div>${alerta}` : ''}
     ${M.ciclo ? cartaoCiclo() : ''}
     ${M.agua ? cartaoAgua() : ''}
     ${stats.length ? `<div class="stats" style="${stats.length===1?'grid-template-columns:1fr':''}">${stats.join('')}</div>` : ''}
     ${M.tarefas ? `<div class="sec"><h3>Meu dia</h3><button onclick="ir('lista','dia')">${dia.length ? 'Ver lista' : 'Adicionar'}</button></div>${lista}` : ''}
     <div class="note">
-      <div class="lbl">Recado do dia</div>
-      <p>${recado}</p>
+      <div class="lbl">${especial ? 'Recado especial de hoje 💌' : 'Recado do dia'}</div>
+      <p>${esc(recado)}</p>
       <div class="by">seu Rorô</div>
     </div>`;
 }
@@ -1117,6 +1248,19 @@ function montarForm(alvo, ajustes){
         <div class="hint">Não sabe? Deixe 28 e 5. O app aprende com o que você registrar.</div>
       </div>
     </div>
+    ${ajustes ? `
+    <div class="fsec">O que o Rorô pode ver</div>
+    <div class="form">${SHARE_OPTS.map(([k,em,t,sub]) => `<label class="switch"><span class="em">${em}</span><span><b>${t}</b><small>${sub}</small></span>
+      <input type="checkbox" id="sh_${k}" ${S.share[k]?'checked':''}></label>`).join('')}</div>
+    <div class="hint">Ele só vê o que estiver ligado aqui. Seus registros completos ficam guardados criptografados: nem ele nem ninguém consegue ler.</div>
+    <div class="fsec">Notificações</div>
+    ${notifLigada() ? `<div class="notif"><span class="em">🔔</span><div><b>Ligadas</b><small>Você recebe o aviso do AC e os recados do Rorô.</small></div><button onclick="testarNotif()">Testar</button></div>` : cartaoNotif()}
+    <div class="fsec">Seus dados</div>
+    <div class="form">
+      <div class="hint" style="margin-top:14px">${LS.get('day-sync:' + USER) ? `Último backup na nuvem: ${new Date(LS.get('day-sync:' + USER)).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}` : 'Backup na nuvem ainda não feito.'}</div>
+      <button class="btn sec2" style="border:1.5px solid var(--line)" onclick="baixarBackup()">⬇️ Baixar meus dados</button>
+      <label class="btn sec2" style="border:1.5px solid var(--line)">⬆️ Restaurar de um arquivo<input type="file" accept="application/json" class="hide" onchange="restaurarBackup(this)"></label>
+    </div>` : ''}
     <button class="btn pri" onclick="salvar()">${ajustes ? 'Salvar ajustes' : 'Começar'}</button>
     ${ajustes ? `<button class="btn sec2 ${M.ac?'':'hide'}" onclick="baixarAlarme()">⏰ Ativar alarme do AC</button>
       <button class="btn dng" onclick="apagarTudo()">Apagar histórico da cartela</button>
@@ -1167,7 +1311,8 @@ function salvar(){
     S.cycleLen = Math.min(45, Math.max(18, +document.getElementById('fCycle').value || 28));
     S.periodLen = Math.min(10, Math.max(1, +document.getElementById('fPer').value || 5));
   }
-  S.setup = true; migrar(); gravar();
+  if (!novo) SHARE_OPTS.forEach(([k]) => { const el = document.getElementById('sh_' + k); if (el) S.share[k] = el.checked; });
+  S.setup = true; migrar(); gravar(); sincronizar();
   if (novo){ abrirApp(); } else { toast('Ajustes salvos'); ir('hoje'); }
 }
 function apagarTudo(){
@@ -1175,9 +1320,34 @@ function apagarTudo(){
   S.taken = {}; S.since = hojeK(); gravar(); toast('Histórico apagado'); ir('hoje');
 }
 
+/* ---------- compartilhar / backup ---------- */
+const SHARE_OPTS = [
+  ['alertas','🔔','Me avisar quando eu não estiver bem','Ele recebe um aviso quando você registrar que está triste, ansiosa ou com cólica'],
+  ['humor','🙂','Como estou me sentindo','Humor e sintomas do dia'],
+  ['ac','💊','Se já tomei o AC','E um aviso pra ele se passar 2h do horário'],
+  ['ciclo','🩸','Fase do ciclo','Ex.: "menstruação em 3 dias"'],
+  ['rotina','💧','Água e tarefas','Quantos copos e tarefas do dia']
+];
+async function testarNotif(){ try { const r = await api('/api/push/teste', { method:'POST' }); toast(r.enviados ? 'Enviada! Olha a notificação 🔔' : 'Não chegou. Tente ativar de novo.'); } catch(e){ toast(e.message); } }
+function baixarBackup(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type:'application/json' }));
+  a.download = `day-backup-${hojeK()}.json`; document.body.appendChild(a); a.click(); a.remove();
+}
+function restaurarBackup(inp){
+  const f = inp.files[0]; if (!f) return;
+  f.text().then(t => {
+    const d = JSON.parse(t);
+    if (!d || !d.modules) throw new Error();
+    if (!confirm('Substituir os dados deste celular pelos do arquivo?')) return;
+    S = d; migrar(); gravar(); toast('Dados restaurados'); ir('hoje');
+  }).catch(() => toast('Esse arquivo não é um backup do app'));
+}
+
 /* ---------- ações ---------- */
 function tomei(){
   S.taken[hojeK()] = agoraHM(); gravar();
+  if (S.share.ac) enviarEvento(`${S.name} tomou o AC às ${S.taken[hojeK()]} ✓`, 'feed');
   if (navigator.vibrate) navigator.vibrate(40);
   coracoes(); render();
 }
@@ -1285,13 +1455,14 @@ const MODS = [
 ];
 function wzIniciar(){
   W = { name: PERMITIDOS[USER] || '', mods:{ ac:true, ciclo:true, tarefas:true, agua:true, nos:true },
-        time:'21:00', active:21, pause:7, tipo:'21-7', pos:1, lastPeriod:'', cycleLen:28 };
+        time:'21:00', active:21, pause:7, tipo:'21-7', pos:1, lastPeriod:'', cycleLen:28,
+        share:{ alertas:false, humor:false, ac:false, ciclo:false, rotina:false } };
   wzI = 0; wzDir = 1;
   document.getElementById('onb').classList.remove('hide');
   wzRender();
 }
 function wzPassos(){
-  return ['oi','nome','mods', W.mods.ac && 'ac', W.mods.ac && 'cartela', W.mods.ciclo && !W.mods.ac && 'ciclo', 'pronto'].filter(Boolean);
+  return ['oi','nome','mods','rorô', W.mods.ac && 'ac', W.mods.ac && 'cartela', W.mods.ciclo && !W.mods.ac && 'ciclo', 'pronto'].filter(Boolean);
 }
 function wzIr(n){
   const ps = wzPassos(); wzSalvarCampos();
@@ -1337,6 +1508,14 @@ function wzRender(){
       <div class="lead">Toque pra escolher. Dá pra mudar depois.</div>
       <div class="opts">${MODS.map(([k,em,t,sub]) => opt(W.mods[k], em, t, sub, `wzMod('${k}')`)).join('')}</div>
     </div>`;
+  else if (p === 'rorô'){
+    const vis = SHARE_OPTS.filter(([k]) => k === 'alertas' || (k === 'humor' && W.mods.ciclo) || (k === 'ac' && W.mods.ac) || (k === 'ciclo' && W.mods.ciclo) || (k === 'rotina' && (W.mods.agua || W.mods.tarefas)));
+    h = `<div class="stag">
+      <h1>O que o Rorô pode ver?</h1>
+      <div class="lead">Ele só vê o que você marcar. Pode deixar tudo desligado, e dá pra mudar quando quiser em Ajustes.</div>
+      <div class="opts one">${vis.map(([k,em,t,sub]) => opt(W.share[k], em, t, sub, `wzShare('${k}')`, 'row')).join('')}</div>
+    </div>`;
+  }
   else if (p === 'ac') h = `
     <div class="stag">
       <h1>Que horas você toma o AC?</h1>
@@ -1380,6 +1559,9 @@ function wzRender(){
       <h1 style="margin-top:18px">Tudo pronto, ${esc(nome)}!</h1>
       <div class="lead">Seu app tá do seu jeitinho.</div>
       <div class="summary">${esc2}</div>
+      ${W.mods.ac ? `<div style="margin-top:26px">${notifLigada() ? '<div class="lead">🔔 Notificações ligadas</div>' : (ehIOS && !instalado()
+        ? '<div class="lead">🔔 Pra receber o lembrete no horário, adicione o app à tela de início (Compartilhar → "Adicionar à Tela de Início") e ative as notificações em Ajustes.</div>'
+        : '<button class="btn sec2" onclick="ativarNotificacoes()">🔔 Ativar lembrete no horário</button>')}</div>` : ''}
     </div>`;
     setTimeout(coracoes, 250);
   }
@@ -1387,6 +1569,7 @@ function wzRender(){
   body.innerHTML = `<div class="step ${wzDir<0?'back':''}">${h}</div>`;
   if (p === 'nome') setTimeout(() => { const i = document.getElementById('wzName'); if (i && !i.value) i.focus(); }, 350);
 }
+function wzShare(k){ W.share[k] = !W.share[k]; if (navigator.vibrate) navigator.vibrate(12); wzRender(); }
 function wzMod(k){ wzSalvarCampos(); W.mods[k] = !W.mods[k]; if (navigator.vibrate) navigator.vibrate(12); wzRender(); }
 function wzTipo(t){
   wzSalvarCampos(); W.tipo = t; [W.active, W.pause] = t.split('-').map(Number);
@@ -1396,11 +1579,11 @@ function wzTipo(t){
 function wzPos(n){ W.pos = n; if (navigator.vibrate) navigator.vibrate(12); wzRender(); }
 function wzCiclo(d){ W.cycleLen = Math.min(45, Math.max(18, W.cycleLen + d)); document.getElementById('wzCyc').textContent = W.cycleLen; }
 function wzConcluir(){
-  S = { taken:{}, tasks:[], log:{}, since: hojeK(), name: W.name || 'Day', modules: { ...W.mods },
+  S = { taken:{}, tasks:[], log:{}, since: hojeK(), name: W.name || 'Day', modules: { ...W.mods }, share: { ...W.share },
         cycleLen: W.cycleLen, periodLen: 5, setup: true };
   if (W.mods.ac){ S.time = W.time; S.active = W.active; S.pause = W.pause; S.start = somaDias(hojeK(), -(W.pos - 1)); }
   if (W.mods.ciclo && !W.mods.ac && W.lastPeriod) S.lastPeriod = W.lastPeriod;
-  migrar(); gravar();
+  migrar(); gravar(); sincronizar();
   document.getElementById('onb').classList.add('hide');
   abrirApp(); setTimeout(coracoes, 200);
 }
@@ -1423,45 +1606,43 @@ function verSenha(){
 }
 async function enviarAuth(){
   const u = normUser(document.getElementById('aUser').value), senha = document.getElementById('aPass').value;
-  const cs = contas();
   if (!u || !senha){ erroAuth('Preencha usuário e senha.'); return; }
   if (modo === 'up'){
     if (!PERMITIDOS[u]){ erroAuth('Esse app é exclusivo. O cadastro está liberado só para a Dayane.'); return; }
-    if (cs[u]){ erroAuth('Essa conta já existe neste celular. Toque em Entrar.'); return; }
     if (senha.length < 4){ erroAuth('A senha precisa ter pelo menos 4 caracteres.'); return; }
     if (senha !== document.getElementById('aPass2').value){ erroAuth('As senhas não são iguais.'); return; }
-    const salt = crypto.getRandomValues(new Uint32Array(4)).join('-');
-    cs[u] = { salt, hash: await hashSenha(senha, salt), criada: hojeK() };
-    LS.set('day-contas', cs);
-  } else {
-    if (!cs[u] || cs[u].hash !== await hashSenha(senha, cs[u].salt)){
-      erroAuth(cs[u] || !PERMITIDOS[u] ? 'Usuário ou senha incorretos.' : 'Essa conta ainda não foi criada neste celular. Toque em Criar conta.');
-      return;
-    }
   }
-  LS.set('day-sessao', u);
-  document.getElementById('aPass').value = ''; document.getElementById('aPass2').value = '';
-  entrar(u);
+  const btn = document.getElementById('aBtn'), txt = btn.textContent;
+  btn.disabled = true; btn.textContent = modo === 'up' ? 'Criando…' : 'Entrando…'; erroAuth('');
+  try {
+    const authKey = toHex(await pbkdf2(senha, 'day-auth:' + u));
+    const ek = await pbkdf2(senha, 'day-enc:' + u);
+    const r = await api(modo === 'up' ? '/api/signup' : '/api/login', { method:'POST', body:{ user:u, authKey }, auth:false });
+    LS.set('day-sessao', { u, token: r.token }); LS.set('day-ek:' + u, toB64(ek));
+    document.getElementById('aPass').value = ''; document.getElementById('aPass2').value = '';
+    carregarUsuario(u);
+    if (modo === 'up'){ LS.del(KEY); S = null; } else await puxar();
+    entrar(u);
+  } catch(e){ erroAuth(e.message); }
+  finally { btn.disabled = false; btn.textContent = txt; }
 }
 function entrar(u){
-  carregarUsuario(u);
+  if (USER !== u) carregarUsuario(u);
   document.getElementById('auth').classList.add('hide');
   if (S && S.setup) abrirApp();
   else { S = null; wzIniciar(); window.scrollTo(0,0); }
+  puxarConteudo().then(() => { if (S && S.setup && !document.getElementById('app').classList.contains('hide')) render(); });
 }
 function sair(){
-  LS.del('day-sessao'); USER = KEY = S = null;
+  if (S) sincronizar();
+  LS.del('day-sessao'); if (USER) LS.del('day-ek:' + USER);
+  USER = KEY = S = null;
   menu(false);
   ['app','onb'].forEach(id => document.getElementById(id).classList.add('hide'));
   document.getElementById('auth').classList.remove('hide'); modoAuth('in'); window.scrollTo(0,0);
 }
 function esqueci(){
-  const u = normUser(document.getElementById('aUser').value);
-  const cs = contas();
-  if (!u || !cs[u]){ erroAuth('Digite seu usuário primeiro.'); return; }
-  if (!confirm('Por segurança, a senha não pode ser recuperada.\n\nQuer apagar a conta deste celular e criar de novo? Todos os registros dessa conta serão apagados.')) return;
-  delete cs[u]; LS.set('day-contas', cs); LS.del(u === 'dayane' ? 'ac-day-v1' : 'ac-day-' + u);
-  modoAuth('up'); erroAuth('Conta apagada. Crie uma nova senha.');
+  erroAuth('A senha não tem como ser recuperada (é ela que protege seus dados). Peça pro Rorô liberar um cadastro novo no painel dele.');
 }
 
 /* ---------- início ---------- */
@@ -1472,14 +1653,23 @@ function abrirApp(){
 }
 (function iniciar(){
   // quem já usava o app antes do login: a conta da Dayane é criada no primeiro acesso
-  const sess = LS.get('day-sessao');
-  if (sess && contas()[sess]) entrar(sess);
-  else document.getElementById('auth').classList.remove('hide');
+  const sess = SESS();
+  if (sess && sess.u && LS.get('day-ek:' + sess.u)){
+    entrar(sess.u);
+    puxar().then(mudou => {
+      if (!mudou || !S || !S.setup) return;
+      if (!document.getElementById('onb').classList.contains('hide')){ document.getElementById('onb').classList.add('hide'); abrirApp(); }
+      else render();
+    });
+  } else document.getElementById('auth').classList.remove('hide');
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(() => { const sp = document.getElementById('splash'); sp.classList.add('out'); setTimeout(() => sp.remove(), 600); }, rm ? 300 : 1500);
 })();
 setInterval(() => { if (S && S.setup && cur.view === 'hoje' && !document.activeElement?.matches('input')) render(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S && S.setup && cur.view !== 'ajustes') render(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ if (S && S.setup) sincronizar(); return; }
+  if (S && S.setup){ puxarConteudo().then(() => { if (cur.view !== 'ajustes') render(); }); }
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>

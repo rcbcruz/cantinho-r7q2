@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel do Rorô</title>
+<link rel="manifest" href="manifest-admin.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1F3A2B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rorô">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Bricolage Grotesque';font-weight:400;font-display:swap;src:url(fonts/bricolage-400.woff2) format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:600;font-display:swap;src:url(fonts/bricolage-600.woff2) format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:700;font-display:swap;src:url(fonts/bricolage-700.woff2) format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:800;font-display:swap;src:url(fonts/bricolage-800.woff2) format('woff2')}
+@font-face{font-family:'Caveat';font-weight:500;font-display:swap;src:url(fonts/caveat-500.woff2) format('woff2')}
+:root{--bg:#E9F3E7;--paper:#fff;--ink:#1F3A2B;--ink2:#5C7A68;--ink3:#9DB5A6;--line:#D3E3D3;--green:#2F8F57;--green-soft:#D3EDD9;
+  --coral:#D9536A;--coral-soft:#FBE0E4;--side:#1F3A2B;--field:#fff;--warn:#C8323F;
+  --ui:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--hand:'Caveat',cursive;
+  --top:env(safe-area-inset-top);--bot:env(safe-area-inset-bottom)}
+@media (prefers-color-scheme:dark){:root{--bg:#122019;--paper:#1B2E23;--ink:#E6F1E8;--ink2:#A3BCAC;--ink3:#6D8A78;--line:#2B4536;
+  --green:#3FA867;--green-soft:#1F4A31;--coral-soft:#4A2329;--side:#0B1510;--field:#15261C}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,textarea{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.hide{display:none!important}
+.wrap{max-width:620px;margin:0 auto;padding:calc(var(--top) + 18px) 20px calc(var(--bot) + 100px)}
+h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin:6px 0 0;line-height:1.1}
+h2{font-size:19px;font-weight:700;margin:30px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--ink2)}
+.card{background:var(--paper);border-radius:20px;padding:16px 18px;margin-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:15px;border:none;font-size:16px;font-weight:600;cursor:pointer;margin-top:12px}
+.btn.pri{background:var(--green);color:#fff}
+.btn.sec{background:var(--paper);color:var(--ink);border:1.5px solid var(--line)}
+.btn.dng{background:none;color:var(--warn);font-weight:500}
+.btn:disabled{opacity:.5}
+label{display:block;font-size:14px;color:var(--ink2);margin:14px 0 6px}
+input,textarea{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);font-size:16px}
+textarea{min-height:110px;resize:vertical;line-height:1.4}
+.err{margin-top:12px;background:#FBDDE0;color:var(--warn);padding:11px 14px;border-radius:12px;font-size:14px}
+/* login */
+#login{min-height:100vh;display:flex;flex-direction:column;background:var(--side)}
+#login .top{padding:calc(var(--top) + 54px) 24px 64px;text-align:center;color:#fff}
+#login .top img{width:84px;height:84px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#login .top h1{color:#fff;margin-top:14px}
+#login .top p{margin:0;font-family:var(--hand);font-size:24px;color:#F7B3BC}
+#login .panel{flex:1;background:var(--bg);border-radius:28px 28px 0 0;margin-top:-28px;padding:22px 22px calc(var(--bot) + 24px)}
+#login .inner{max-width:420px;margin:0 auto}
+/* abas */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:6px;
+  padding:8px 12px calc(var(--bot) + 8px);background:var(--paper);box-shadow:0 -4px 20px rgba(31,58,43,.08)}
+.tabs button{flex:1;max-width:150px;border:none;background:none;padding:8px 4px;border-radius:12px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button span{font-size:22px}
+.tabs button.on{color:var(--green);background:var(--green-soft)}
+.top2{display:flex;align-items:center;justify-content:space-between}
+.who{display:inline-flex;background:var(--paper);border-radius:12px;padding:3px}
+.who button{border:none;background:none;padding:7px 12px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer}
+.who button.on{background:var(--green);color:#fff}
+/* status */
+.hero{background:var(--side);color:#fff;border-radius:24px;padding:20px;margin-top:16px}
+.hero .t{font-size:14px;color:#A9C7B4}
+.hero .big{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tile{background:var(--paper);border-radius:20px;padding:16px}
+.tile .em{font-size:24px}
+.tile b{display:block;font-size:17px;margin-top:6px}
+.tile small{color:var(--ink2);font-size:13.5px;display:block}
+.tile.off{opacity:.55}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;background:var(--coral-soft);color:#9B2F43;padding:4px 10px;border-radius:99px}
+@media (prefers-color-scheme:dark){.chip{color:#F7B3BC}}
+.feed .it{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.feed .it:last-child{border-bottom:none}
+.feed .h{color:var(--ink3);font-size:13px;min-width:64px}
+.empty{color:var(--ink2);text-align:center;padding:18px 6px}
+.notif{display:flex;align-items:center;gap:12px}
+.notif .em{font-size:26px}
+.notif div{flex:1}
+.notif small{color:var(--ink2);display:block;font-size:13.5px}
+.notif button{border:none;background:var(--green);color:#fff;font-weight:600;border-radius:12px;padding:10px 14px;cursor:pointer}
+/* recados */
+.paper{background:#FFFDF8;border-radius:6px;padding:18px;color:#1F3A2B;box-shadow:0 8px 20px rgba(31,58,43,.10);
+  background-image:repeating-linear-gradient(transparent 0 33px,#DCEBDD 33px 34px);background-position:0 12px}
+.paper textarea{background:transparent;border:none;font-family:var(--hand);font-size:26px;line-height:34px;color:#1F3A2B;min-height:140px;padding:0}
+.paper textarea:focus{outline:none}
+.row{display:flex;gap:10px;align-items:center}
+.row > *{flex:1}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--green);flex:none}
+.prog .it{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.prog .it:last-child{border-bottom:none}
+.prog .d{font-weight:700;min-width:80px}
+.prog .x{border:none;background:none;color:var(--ink3);font-size:20px;cursor:pointer}
+.carta{background:var(--paper);border-radius:18px;padding:14px 16px;margin-top:12px}
+.carta .head{display:flex;align-items:center;gap:10px}
+.carta .head span{font-weight:600;color:var(--ink2);white-space:nowrap}
+.carta .head input{flex:1}
+.carta .x{border:none;background:none;color:var(--warn);font-size:14px;cursor:pointer;padding:8px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(var(--bot) + 96px);transform:translate(-50%,30px);opacity:0;z-index:90;
+  background:var(--side);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hint{font-size:13.5px;color:var(--ink2);margin-top:8px}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="top">
+    <img src="icon-192.png" alt="">
+    <h1>Painel do Rorô</h1>
+    <p>só pra você</p>
+  </div>
+  <div class="panel"><div class="inner">
+    <form onsubmit="event.preventDefault();entrar()">
+      <div id="setupBox" class="hide">
+        <div class="sub">Primeiro acesso: crie a sua senha de administrador.</div>
+        <label for="code">Código de ativação</label>
+        <input id="code" autocapitalize="characters" autocomplete="off" placeholder="o código que o Claude te passou">
+      </div>
+      <label for="pass">Senha</label>
+      <input id="pass" type="password" autocomplete="current-password" placeholder="sua senha de ADM">
+      <div id="pass2Box" class="hide"><label for="pass2">Confirmar senha</label>
+        <input id="pass2" type="password" autocomplete="new-password" placeholder="repita a senha"></div>
+      <div class="err hide" id="err"></div>
+      <button class="btn pri" id="btnIn" type="submit">Entrar</button>
+    </form>
+  </div></div>
+</div>
+
+<div id="app" class="hide">
+  <div class="wrap" id="view"></div>
+  <nav class="tabs">
+    <button data-t="hoje" onclick="aba('hoje')"><span>💚</span>Day hoje</button>
+    <button data-t="recados" onclick="aba('recados')"><span>💌</span>Recados</button>
+    <button data-t="cartas" onclick="aba('cartas')"><span>✉️</span>Cartinhas</button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="conteudo.js"></script>
+<script>
+const API = 'API_URL_AQUI';
+const LS = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const hojeK = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const fmtData = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}); };
+const b64uBytes = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+let toastT; function toast(m){ const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+
+async function api(path, { method = 'GET', body, auth = true } = {}){
+  const h = { 'Content-Type':'application/json' }, t = LS.get('roro-token');
+  if (auth && t) h.Authorization = 'Bearer ' + t;
+  let r;
+  try { r = await fetch(API + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined }); }
+  catch(e){ throw new Error('Sem conexão com a internet.'); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && auth){ LS.del('roro-token'); mostrarLogin(); }
+  if (!r.ok){ const e = new Error(j.erro || 'Algo deu errado.'); e.status = r.status; e.j = j; throw e; }
+  return j;
+}
+async function chave(senha){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt: new TextEncoder().encode('day-admin'), iterations:150000 }, base, 256));
+  return [...bits].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+/* ---------- login ---------- */
+let criando = false;
+function erro(t){ const e = document.getElementById('err'); e.textContent = t; e.classList.toggle('hide', !t); }
+function modoCriar(on){
+  criando = on;
+  document.getElementById('setupBox').classList.toggle('hide', !on);
+  document.getElementById('pass2Box').classList.toggle('hide', !on);
+  document.getElementById('btnIn').textContent = on ? 'Criar senha e entrar' : 'Entrar';
+}
+async function entrar(){
+  const senha = document.getElementById('pass').value;
+  if (!senha) return erro('Digite a senha.');
+  const b = document.getElementById('btnIn'); b.disabled = true; erro('');
+  try {
+    const authKey = await chave(senha);
+    let r;
+    if (criando){
+      if (senha.length < 6) throw new Error('Use uma senha com pelo menos 6 caracteres.');
+      if (senha !== document.getElementById('pass2').value) throw new Error('As senhas não são iguais.');
+      r = await api('/api/admin/setup', { method:'POST', auth:false, body:{ code: document.getElementById('code').value, authKey } });
+    } else {
+      try { r = await api('/api/admin/login', { method:'POST', auth:false, body:{ authKey } }); }
+      catch(e){ if (e.j && e.j.precisaCriar){ modoCriar(true); throw new Error('Primeiro acesso: digite o código de ativação e confirme a senha.'); } throw e; }
+    }
+    LS.set('roro-token', r.token); document.getElementById('pass').value = '';
+    abrir();
+  } catch(e){ erro(e.message); }
+  finally { b.disabled = false; }
+}
+function mostrarLogin(){ document.getElementById('app').classList.add('hide'); document.getElementById('login').classList.remove('hide'); }
+function sair(){ LS.del('roro-token'); mostrarLogin(); }
+
+/* ---------- app ---------- */
+let D = null, ABA = 'hoje', QUEM = 'dayane';
+async function abrir(){
+  document.getElementById('login').classList.add('hide');
+  document.getElementById('app').classList.remove('hide');
+  await carregar(); aba(ABA);
+}
+async function carregar(){
+  try { D = await api('/api/admin/overview?u=' + QUEM); }
+  catch(e){ if (e.status !== 401) toast(e.message); }
+}
+function aba(t){
+  ABA = t;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  const v = document.getElementById('view');
+  if (!D){ v.innerHTML = '<div class="empty">Carregando…</div>'; return; }
+  v.innerHTML = t === 'hoje' ? vHoje() : t === 'recados' ? vRecados() : vCartas();
+  window.scrollTo(0,0);
+}
+const notifOk = () => 'Notification' in window && Notification.permission === 'granted' && LS.get('roro-push');
+function vHoje(){
+  const sh = D.shared, nome = (sh && sh.name) || (QUEM === 'dayane' ? 'Day' : 'Teste');
+  const quando = sh && sh.at ? new Date(sh.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : null;
+  const S = (sh && sh.share) || {};
+  const tile = (on, em, tit, corpo) => `<div class="tile ${on?'':'off'}"><span class="em">${em}</span><b>${tit}</b>${corpo}</div>`;
+  let tiles = '';
+  if (!D.temConta) tiles = `<div class="card empty">${esc(nome)} ainda não criou a conta no app.</div>`;
+  else if (!sh) tiles = `<div class="card empty">${esc(nome)} ainda não terminou de configurar o app.</div>`;
+  else {
+    const hoje = sh.dia === hojeK();
+    const ac = sh.ac;
+    tiles = `<div class="grid">
+      ${tile(S.ac, '💊', 'AC', !S.ac ? '<small>Ela não compartilha</small>' : !ac ? '<small>Sem dados</small>'
+        : ac.fase === 'pausa' ? '<small>Semana de pausa</small>' : ac.tomado && hoje ? `<small>Tomou às ${esc(ac.tomado)} ✓</small>` : `<small>Ainda não marcou (horário ${esc(ac.horario)})</small>`)}
+      ${tile(S.humor, '🙂', 'Humor', !S.humor ? '<small>Ela não compartilha</small>' : (sh.humor && hoje && (sh.humor.mood.length || sh.humor.sym.length))
+        ? `<div class="chips">${[...sh.humor.mood, ...sh.humor.sym].map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>` : '<small>Nada registrado hoje</small>')}
+      ${tile(S.ciclo, '🩸', 'Ciclo', !S.ciclo ? '<small>Ela não compartilha</small>' : sh.ciclo ? `<small>${esc(sh.ciclo.tit)}</small>` : '<small>Sem dados</small>')}
+      ${tile(S.rotina, '💧', 'Rotina', !S.rotina ? '<small>Ela não compartilha</small>' : sh.rotina && hoje
+        ? `<small>${sh.rotina.agua != null ? `${sh.rotina.agua} de 8 copos` : ''}${sh.rotina.tarefas ? `<br>${sh.rotina.tarefas.feitas}/${sh.rotina.tarefas.total} tarefas` : ''}</small>` : '<small>Nada hoje ainda</small>')}
+    </div>
+    <div class="hint">${S.alertas ? '🔔 Ela liga os avisos: você recebe notificação quando ela registrar que não está bem.' : 'Ela não ligou os avisos de "quando eu não estiver bem".'} ${quando ? `Atualizado ${quando}.` : ''}</div>`;
+  }
+  const feed = (D.feed || []).slice(0, 25).map(e => {
+    const d = new Date(e.at);
+    return `<div class="it"><span class="h">${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}<br>${pad(d.getHours())}:${pad(d.getMinutes())}</span><span>${esc(e.texto)}</span></div>`;
+  }).join('');
+  return `
+    <div class="top2"><div><div class="sub">Oi, Rorô</div><h1>Como a ${esc(nome)} está</h1></div></div>
+    <div class="top2" style="margin-top:14px"><div class="who">
+      <button class="${QUEM==='dayane'?'on':''}" onclick="trocar('dayane')">Dayane</button>
+      <button class="${QUEM==='teste'?'on':''}" onclick="trocar('teste')">Teste</button></div>
+      <button class="btn sec" style="width:auto;margin:0;padding:10px 14px" onclick="atualizar()">↻ Atualizar</button></div>
+    ${tiles}
+    <h2>Notificações</h2>
+    <div class="card notif"><span class="em">🔔</span><div><b>${notifOk() ? 'Ligadas neste celular' : 'Receber avisos'}</b>
+      <small>${notifOk() ? 'Você recebe quando ela precisar de carinho ou esquecer o AC.' : (/iphone|ipad/i.test(navigator.userAgent) && !(matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? 'No iPhone: Compartilhar → "Adicionar à Tela de Início" e abra o painel por lá.' : 'Ative pra saber quando ela precisar de você.')}</small></div>
+      <button onclick="${notifOk() ? 'testar()' : 'ativarNotif()'}">${notifOk() ? 'Testar' : 'Ativar'}</button></div>
+    <h2>O que aconteceu</h2>
+    <div class="card feed">${feed || '<div class="empty">Nada por aqui ainda.</div>'}</div>
+    <h2>Conta</h2>
+    <button class="btn sec" onclick="sair()">Sair do painel</button>
+    <button class="btn dng" onclick="resetar()">Liberar cadastro novo da ${QUEM === 'dayane' ? 'Dayane' : 'conta teste'} (se ela esquecer a senha)</button>`;
+}
+async function trocar(u){ QUEM = u; D = null; aba(ABA); await carregar(); aba(ABA); }
+async function atualizar(){ await carregar(); aba(ABA); toast('Atualizado'); }
+async function resetar(){
+  if (!confirm(`Isso apaga a conta e todos os registros da ${QUEM === 'dayane' ? 'Dayane' : 'conta teste'} no servidor, pra ela poder criar de novo. Continuar?`)) return;
+  try { await api('/api/admin/reset', { method:'POST', body:{ u: QUEM } }); toast('Cadastro liberado'); atualizar(); } catch(e){ toast(e.message); }
+}
+
+/* ---------- recados ---------- */
+function vRecados(){
+  const c = D.content || {}, esp = c.especial || {};
+  const futuros = Object.keys(esp).filter(k => k >= hojeK()).sort();
+  const lista = (c.recados && c.recados.length ? c.recados : RECADOS).join('\n');
+  return `
+    <h1>Recados</h1>
+    <div class="sub" style="margin-top:6px">O recado especial aparece no lugar do recado do dia, e ela recebe uma notificação.</div>
+    <h2>Recado especial</h2>
+    <label for="rData">Pra qual dia</label>
+    <input id="rData" type="date" value="${hojeK()}" min="${hojeK()}">
+    <div class="paper" style="margin-top:14px"><textarea id="rTexto" placeholder="Escreva aqui…" maxlength="600"></textarea></div>
+    <label class="check"><input type="checkbox" id="rAvisar" checked> Avisar ela agora com uma notificação (se for pra hoje)</label>
+    <div class="hint">Se for pra outro dia, ela recebe o aviso às 9h desse dia.</div>
+    <button class="btn pri" onclick="enviarRecado()">💌 Salvar recado</button>
+    ${futuros.length ? `<h2>Programados</h2><div class="card prog">${futuros.map(k => `<div class="it"><span class="d">${fmtData(k)}</span><span style="flex:1">${esc(esp[k])}</span><button class="x" onclick="apagarRecado('${k}')" aria-label="Apagar">×</button></div>`).join('')}</div>` : ''}
+    <h2>Recados do dia a dia</h2>
+    <div class="sub">Um por linha. O app mostra um diferente por dia, em rodízio.</div>
+    <textarea id="rLista" style="min-height:260px;margin-top:10px">${esc(lista)}</textarea>
+    <button class="btn pri" onclick="salvarLista()">Salvar recados</button>`;
+}
+async function enviarRecado(){
+  const data = document.getElementById('rData').value, texto = document.getElementById('rTexto').value.trim();
+  if (!texto) return toast('Escreva o recado primeiro');
+  try {
+    const r = await api('/api/admin/recado', { method:'POST', body:{ data, texto, avisar: document.getElementById('rAvisar').checked && data === hojeK() } });
+    toast(r.enviados ? 'Recado enviado! Ela foi avisada 💌' : 'Recado salvo 💌'); await carregar(); aba('recados');
+  } catch(e){ toast(e.message); }
+}
+async function apagarRecado(k){ try { await api('/api/admin/recado', { method:'POST', body:{ data:k, texto:'' } }); await carregar(); aba('recados'); } catch(e){ toast(e.message); } }
+async function salvarLista(){
+  const recados = document.getElementById('rLista').value.split('\n').map(x => x.trim()).filter(Boolean);
+  try { await api('/api/admin/content', { method:'PUT', body:{ recados } }); toast('Recados salvos'); await carregar(); } catch(e){ toast(e.message); }
+}
+
+/* ---------- cartinhas ---------- */
+let CS = null;
+function vCartas(){
+  const c = D.content || {};
+  CS = (c.cartas && c.cartas.length ? c.cartas : CARTAS).map(x => ({ ...x }));
+  return `<h1>Cartinhas</h1>
+    <div class="sub" style="margin-top:6px">Aparecem como envelopes "Abra quando estiver…" no app dela.</div>
+    <div id="cartas">${cartasHTML()}</div>
+    <button class="btn sec" onclick="novaCarta()">＋ Nova cartinha</button>
+    <button class="btn pri" onclick="salvarCartas()">Salvar cartinhas</button>`;
+}
+function cartasHTML(){
+  return CS.map((c, i) => `<div class="carta">
+    <div class="head"><span>Abra quando estiver</span><input value="${esc(c.quando)}" oninput="CS[${i}].quando=this.value" placeholder="com saudade"></div>
+    <div class="paper" style="margin-top:12px"><textarea oninput="CS[${i}].texto=this.value" placeholder="Escreva a cartinha…">${esc(c.texto)}</textarea></div>
+    <button class="x" onclick="CS.splice(${i},1);document.getElementById('cartas').innerHTML=cartasHTML()">Apagar esta cartinha</button></div>`).join('');
+}
+function novaCarta(){ CS.push({ id:'c' + Date.now().toString(36), quando:'', texto:'' }); document.getElementById('cartas').innerHTML = cartasHTML(); }
+async function salvarCartas(){
+  const cartas = CS.filter(c => c.quando.trim() && c.texto.trim());
+  try { await api('/api/admin/content', { method:'PUT', body:{ cartas } }); toast('Cartinhas salvas ✉️'); await carregar(); } catch(e){ toast(e.message); }
+}
+
+/* ---------- notificações do Rorô ---------- */
+async function ativarNotif(){
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('Adicione o painel à tela de início primeiro');
+  try {
+    if (await Notification.requestPermission() !== 'granted') return toast('Notificações não permitidas');
+    const reg = await navigator.serviceWorker.ready;
+    const { chave: k } = await api('/api/vapid', { auth:false });
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: b64uBytes(k) });
+    await api('/api/push', { method:'POST', body:{ sub: sub.toJSON() } });
+    LS.set('roro-push', true); toast('Notificações ligadas 🔔'); aba('hoje');
+  } catch(e){ toast(e.message); }
+}
+async function testar(){ try { const r = await api('/api/push/teste', { method:'POST' }); toast(r.enviados ? 'Enviada!' : 'Não chegou. Ative de novo.'); } catch(e){ toast(e.message); } }
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if (LS.get('roro-token')) abrir();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && LS.get('roro-token')) carregar().then(() => aba(ABA)); });
+</script>
+</body>
+</html>
