@@ -278,6 +278,46 @@ aside.on{transform:none}
 .sheet .lab{font-size:14px;color:var(--plum2);margin-top:18px}
 .sheet textarea{width:100%;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;color:var(--plum);min-height:70px;resize:vertical}
 
+/* nós */
+.together{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:var(--paper);padding:7px 13px;
+  border-radius:99px;font-size:14px;color:var(--coral);font-weight:600;border:none;cursor:pointer}
+.party{margin-top:18px;border-radius:24px;padding:20px;background:var(--plum);color:#fff;text-align:center}
+.party b{display:block;font-size:22px}
+.party span{font-family:var(--hand);font-size:25px;color:#F7B3BC}
+.nosHero{background:var(--plum);color:#fff;border-radius:28px;padding:30px 22px 26px;text-align:center;position:relative;overflow:hidden;margin-top:10px}
+.nosHero .lily{position:absolute;width:150px;opacity:.14}
+.nosHero .n{font-size:72px;font-weight:800;letter-spacing:-.045em;line-height:1;position:relative}
+.nosHero .l{color:#A9C7B4;margin-top:6px;position:relative}
+.nosHero .det{font-family:var(--hand);font-size:27px;color:#F7B3BC;margin-top:12px;line-height:1.15;position:relative}
+.nosHero .next{display:inline-block;margin-top:16px;background:rgba(255,255,255,.1);padding:8px 14px;border-radius:99px;font-size:14px;position:relative}
+.envs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+.env{position:relative;aspect-ratio:1.4;border:none;border-radius:12px;background:#FFFDF8;cursor:pointer;overflow:hidden;padding:0;
+  box-shadow:0 8px 18px rgba(31,58,43,.10),0 1px 2px rgba(31,58,43,.08)}
+.env::before{content:'';position:absolute;inset:0 0 42% 0;background:#F3EBDD;clip-path:polygon(0 0,100% 0,50% 100%)}
+.env::after{content:'';position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(160deg,transparent 49.5%,#F7F1E6 50%),linear-gradient(200deg,transparent 49.5%,#F7F1E6 50%);opacity:.7}
+.env .seal{position:absolute;left:50%;top:40%;z-index:2;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;
+  background:var(--coral);color:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 6px rgba(155,47,67,.35)}
+.env.open .seal{background:#C9B8BC}
+.env .t{position:absolute;left:10px;right:10px;bottom:9px;z-index:2;font-family:var(--hand);font-size:21px;line-height:1;color:var(--plum);text-align:center}
+.letter{background:#FFFDF8;border-radius:6px;padding:22px 22px 18px;margin-top:6px;
+  background-image:repeating-linear-gradient(transparent 0 33px,#DCEBDD 33px 34px);background-position:0 54px}
+.letter .para{font-size:13px;color:var(--plum2)}
+.letter p{font-family:var(--hand);font-size:27px;line-height:34px;margin:10px 0 6px;color:var(--plum);white-space:pre-line}
+.letter .by{font-family:var(--hand);font-size:25px;color:var(--coral);text-align:right}
+.btn.coral{background:var(--coral);color:#fff}
+.hintcard{display:flex;align-items:center;gap:10px;margin-top:10px;background:var(--coral-soft);color:#9B2F43;border:none;border-radius:12px;
+  padding:10px 12px;font-size:14px;font-weight:600;width:100%;text-align:left;cursor:pointer}
+/* água */
+.water{background:var(--paper);border-radius:20px;padding:16px;margin-top:12px}
+.water .row{display:flex;justify-content:space-between;align-items:baseline}
+.water b{font-size:17px}
+.water span{color:var(--plum2);font-size:14px}
+.cups{display:flex;gap:6px;margin-top:12px}
+.cup{flex:1;height:44px;border:2px solid #B9DCE8;border-top-width:0;border-radius:3px 3px 9px 9px;background:none;cursor:pointer;padding:0;position:relative}
+.cup::before{content:'';position:absolute;top:0;left:-2px;right:-2px;height:2px;background:#B9DCE8}
+.cup.f{background:linear-gradient(transparent 22%,#7EC4DB 22%)}
+.cup:active{transform:scale(.92)}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -347,6 +387,9 @@ aside.on{transform:none}
 <div class="scrim" id="logScrim" style="z-index:55" onclick="fecharRegistro()"></div>
 <div class="sheet tall" id="logSheet" role="dialog" aria-label="Registrar dia"></div>
 
+<div class="scrim" id="letterScrim" style="z-index:55" onclick="fecharCarta()"></div>
+<div class="sheet tall" id="letterSheet" role="dialog" aria-label="Cartinha"></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -360,8 +403,41 @@ const RECADOS = [
   'Hoje é um ótimo dia pra você sorrir.',
   'Fiz esse app pensando em você. Missão cumprida.',
   'Você consegue tudo que colocar na cabeça.',
-  'Qualquer coisa, me chama. Tô sempre aqui.'
+  'Qualquer coisa, me chama. Tô sempre aqui.',
+  'Seu sorriso é meu lugar favorito.',
+  'Sorte a minha de ter você.',
+  'Se o dia pesar, lembra que alguém tá torcendo muito por você. Eu.',
+  'Você fica linda até com sono.',
+  'Obrigado por me deixar fazer parte da sua vida.',
+  'Descansa quando precisar. Você não precisa dar conta de tudo.',
+  'Mal posso esperar pra te ver de novo.',
+  'Você deixa tudo mais leve.',
+  'Tô com saudade. Sempre tô, na verdade.',
+  'Você é a melhor parte do meu dia.',
+  'Respira fundo. Vai dar tudo certo, e eu tô aqui.',
+  'Você merece todo o carinho do mundo. Começando pelo meu.',
+  'Cada dia com você é meu dia favorito.',
+  'Você é mais forte do que imagina.',
+  'Hoje eu pensei em você umas mil vezes.',
+  'Não esquece: você é muito amada.',
+  'Seu jeito de ser é a coisa mais bonita que eu conheço.',
+  'Bebe água, come direitinho e me manda um beijo.',
+  'Quando você ri, o mundo fica melhor.',
+  'Tô orgulhoso de quem você é.',
+  'Você é minha pessoa favorita.',
+  'Vai lá e arrasa. Depois me conta tudo.',
+  'Te amo hoje, amanhã e em todos os dias do calendário.'
 ];
+/* Cartinhas "Abra quando…" — edite os textos como quiser, Rorô */
+const CARTAS = [
+  { id:'saudade', quando:'com saudade', texto:'Oi, meu amor.\nSe você abriu essa, é porque tá com saudade. Eu também tô, pode ter certeza.\nFecha os olhos e imagina meu abraço bem apertado. Logo logo ele vem de verdade.\nEnquanto isso, me chama. Eu adoro quando você me chama.' },
+  { id:'triste', quando:'triste', texto:'Ei, linda.\nNem todo dia é bom, e tudo bem. Você não precisa estar bem o tempo todo.\nQuero que você saiba que eu tô do seu lado, em qualquer dia, do jeito que você estiver.\nSe quiser conversar, eu escuto. Se quiser só ficar quietinha, eu fico junto.' },
+  { id:'colica', quando:'com cólica', texto:'Ai, amor, sinto muito.\nCompressa morninha na barriga, um chá quentinho, cobertor e uma série boa. Pode ficar de pijama o dia todo.\nSe a dor estiver muito forte, procura sua médica, tá?\nQueria estar aí fazendo carinho. Considera esse bilhete um cafuné.' },
+  { id:'estresse', quando:'estressada', texto:'Respira comigo: puxa o ar devagar... solta.\nVocê dá conta de muito mais coisa do que imagina, mas não precisa dar conta de tudo hoje.\nUma coisa de cada vez. E quando terminar, eu quero comemorar com você.' },
+  { id:'sono', quando:'sem sono', texto:'Ainda acordada, é?\nLarga o celular um pouquinho (depois de ler isso, claro), respira fundo e pensa em alguma coisa boa que a gente já viveu junto.\nEu tô torcendo pra você ter um sono gostoso e sonhar comigo. Boa noite, meu amor.' },
+  { id:'amor', quando:'em dúvida do meu amor', texto:'Muito.\nMais do que cabe nesse app, mais do que eu consigo explicar.\nVocê faz meus dias serem melhores só por existir neles.\nObrigado por ser você.' }
+];
+const LIGACOES = { 'Cólica':'colica', 'Triste':'triste', 'Ansiosa':'estresse', 'Irritada':'estresse', 'Sensível':'saudade' };
 
 const ICONS = {
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -381,6 +457,9 @@ function migrar(){
   if (!S.modules) S.modules = { ac: !!S.start, ciclo: true, tarefas: true };
   if (S.start && S.setup === undefined) S.setup = true;
   S.cycleLen = S.cycleLen || 28; S.periodLen = S.periodLen || 5;
+  if (S.modules.nos === undefined) S.modules.nos = true;
+  if (S.modules.agua === undefined) S.modules.agua = true;
+  S.water = S.water || {}; S.opened = S.opened || {};
 }
 migrar();
 
@@ -507,9 +586,17 @@ function cartaoCiclo(){
     <div class="drop ${st.on?'on':''}">🩸</div>
     <div class="grow"><b>${st.tit}</b><span>${st.sub}</span>${tagsDia(k)}</div>
     <button onclick="abrirRegistro('${k}')">${S.log[k] ? 'Editar' : 'Registrar'}</button>
-  </div>`;
+  </div>${sugestaoCarta(k)}`;
 }
 
+function sugestaoCarta(k){
+  if (!S.modules.nos) return '';
+  const l = S.log[k]; if (!l) return '';
+  const tags = [...(l.sym||[]), ...(l.mood||[])];
+  const t = tags.find(x => LIGACOES[x]); if (!t) return '';
+  const c = CARTAS.find(x => x.id === LIGACOES[t]);
+  return `<button class="hintcard" onclick="abrirCarta('${c.id}')">💌 O Rorô deixou uma cartinha pra quando você estiver ${c.quando}</button>`;
+}
 let mesCal = null;
 function viewCiclo(){
   const k = hojeK(), st = cicloStatus(), pv = previsoes(), m = medias();
@@ -614,6 +701,87 @@ function fecharRegistro(){
   document.getElementById('logScrim').classList.remove('on');
 }
 
+/* ---------- nós ---------- */
+function juntos(){
+  if (!S.together) return null;
+  const hoje = hojeK(), dias = difDias(S.together, hoje);
+  if (dias < 0) return null;
+  const a = deChave(S.together), h = deChave(hoje);
+  let meses = (h.getFullYear() - a.getFullYear()) * 12 + (h.getMonth() - a.getMonth());
+  if (h.getDate() < a.getDate()) meses--;
+  const anos = Math.floor(meses / 12), m = meses % 12;
+  const ref = new Date(a.getFullYear(), a.getMonth() + meses, 1);
+  ref.setDate(Math.min(a.getDate(), new Date(ref.getFullYear(), ref.getMonth()+1, 0).getDate()));
+  const d = difDias(chave(ref), hoje);
+  const prox = new Date(a.getFullYear(), a.getMonth() + meses + 1, 1);
+  prox.setDate(Math.min(a.getDate(), new Date(prox.getFullYear(), prox.getMonth()+1, 0).getDate()));
+  const falta = difDias(hoje, chave(prox));
+  const festa = dias > 0 && d === 0 ? (m === 0 && anos > 0 ? 'ano' : 'mes') : null;
+  return { dias, anos, meses: m, d, falta, totalMeses: meses, festa, proxMes: meses + 1 };
+}
+function textoJuntos(j){
+  const p = [];
+  if (j.anos) p.push(`${j.anos} ${j.anos===1?'ano':'anos'}`);
+  if (j.meses) p.push(`${j.meses} ${j.meses===1?'mês':'meses'}`);
+  if (j.d || !p.length) p.push(`${j.d} ${j.d===1?'dia':'dias'}`);
+  return p.length > 1 ? p.slice(0,-1).join(', ') + ' e ' + p[p.length-1] : p[0];
+}
+function zap(msg){
+  const n = (S.boyPhone || '').replace(/\D/g,'');
+  if (!n) { toast('Coloque o WhatsApp do Rorô em Ajustes'); return; }
+  location.href = `https://wa.me/${n.length <= 11 ? '55' + n : n}?text=${encodeURIComponent(msg)}`;
+}
+function viewNos(){
+  const j = juntos();
+  const lily = document.querySelector('#splash .lily, .foil .lily');
+  const hero = j ? `
+    <div class="nosHero">
+      <div class="n">${j.dias}</div>
+      <div class="l">${j.dias===1?'dia':'dias'} juntos</div>
+      <div class="det">${textoJuntos(j)} de nós dois</div>
+      <div class="next">${j.festa ? 'Hoje é dia de comemorar 🎉' : `Faltam ${j.falta} ${j.falta===1?'dia':'dias'} pro ${j.proxMes % 12 === 0 ? `${j.proxMes/12}º aniversário de namoro` : `mêsversário de ${j.proxMes} ${j.proxMes===1?'mês':'meses'}`}`}</div>
+    </div>` : `
+    <div class="nosHero">
+      <div class="n">♡</div>
+      <div class="det">Desde quando vocês estão juntos?</div>
+      <button class="btn coral" style="margin-top:16px" onclick="ir('ajustes')">Colocar a data</button>
+    </div>`;
+  const envs = CARTAS.map(c => `<button class="env ${S.opened[c.id]?'open':''}" onclick="abrirCarta('${c.id}')">
+      <span class="seal">${S.opened[c.id] ? '✓' : '♥'}</span><span class="t">${c.quando}</span></button>`).join('');
+  return `${hero}
+    <div class="sec"><h3>Abra quando estiver…</h3></div>
+    <div class="envs">${envs}</div>
+    <button class="btn coral" style="margin-top:22px" onclick="zap('Oi amor, tô com saudade 💗')">💬 Chamar o Rorô</button>
+    <button class="btn sec2" onclick="zap('Amor, me liga quando puder? 🥺')">📞 Pedir pra ele ligar</button>`;
+}
+function abrirCarta(id){
+  const c = CARTAS.find(x => x.id === id); if (!c) return;
+  S.opened[id] = hojeK(); gravar();
+  document.getElementById('letterSheet').innerHTML = `<div class="grab"></div>
+    <div class="letter"><div class="para">Abra quando estiver ${c.quando}</div><p>${esc(c.texto)}</p><div class="by">seu Rorô</div></div>
+    <button class="btn coral" onclick="zap('Abri a cartinha &quot;${c.quando}&quot; 🥹💗')">Responder pro Rorô</button>
+    <button class="btn sec2" onclick="fecharCarta()">Fechar</button>`;
+  document.getElementById('letterSheet').classList.add('on');
+  document.getElementById('letterScrim').classList.add('on');
+  if (cur.view === 'nos') setTimeout(render, 50);
+}
+function fecharCarta(){
+  document.getElementById('letterSheet').classList.remove('on');
+  document.getElementById('letterScrim').classList.remove('on');
+}
+function cartaoAgua(){
+  const k = hojeK(), n = S.water[k] || 0, meta = 8;
+  let cups = '';
+  for (let i = 0; i < meta; i++) cups += `<button class="cup ${i<n?'f':''}" onclick="agua(${i})" aria-label="Copo ${i+1}"></button>`;
+  return `<div class="water"><div class="row"><b>Água</b><span>${n >= meta ? 'Meta batida! 💧' : `${n} de ${meta} copos`}</span></div><div class="cups">${cups}</div></div>`;
+}
+function agua(i){
+  const k = hojeK(), n = S.water[k] || 0;
+  S.water[k] = n === i + 1 ? i : i + 1; gravar();
+  if (S.water[k] === 8 && n < 8){ coracoes(); toast('Meta de água batida!'); }
+  render();
+}
+
 /* ---------- navegação ---------- */
 let cur = { view:'hoje', list:null };
 function ir(view, list){
@@ -629,6 +797,7 @@ function renderNav(){
   const pend = M.ac && S.start && info(k).fase === 'pilula' && !S.taken[k];
   const b = (v, ic, txt, extra='') => `<button class="nav ${cur.view===v?'cur':''}" onclick="ir('${v}')"><span class="ic">${ic}</span>${txt}${extra}</button>`;
   let h = b('hoje','🏡','Hoje', pend ? '<span class="ct">1</span>' : '');
+  if (M.nos) h += b('nos','💞','Nós');
   if (M.ac) h += b('cartela','💊','Cartela');
   if (M.ciclo) h += b('ciclo','🩸','Ciclo');
   if (M.tarefas){
@@ -650,8 +819,8 @@ function renderNav(){
 function render(){
   limparTarefas(); renderNav();
   const v = document.getElementById('view'), M = S.modules;
-  if ((cur.view === 'cartela' && !M.ac) || (cur.view === 'ciclo' && !M.ciclo) || (cur.view === 'lista' && !M.tarefas)) cur = { view:'hoje' };
-  const titulos = { hoje:'', cartela:'Cartela', ciclo:'Ciclo', ajustes:'Ajustes' };
+  if ((cur.view === 'nos' && !M.nos) || (cur.view === 'cartela' && !M.ac) || (cur.view === 'ciclo' && !M.ciclo) || (cur.view === 'lista' && !M.tarefas)) cur = { view:'hoje' };
+  const titulos = { hoje:'', nos:'Nós', cartela:'Cartela', ciclo:'Ciclo', ajustes:'Ajustes' };
   let t = titulos[cur.view];
   if (cur.view === 'lista'){
     const l = S.lists.find(x => x.id === cur.list);
@@ -660,6 +829,7 @@ function render(){
   }
   else if (cur.view === 'cartela') v.innerHTML = viewCartela();
   else if (cur.view === 'ciclo') v.innerHTML = viewCiclo();
+  else if (cur.view === 'nos') v.innerHTML = viewNos();
   else if (cur.view === 'ajustes'){ v.innerHTML = '<div id="cfgForm"></div>'; montarForm('cfgForm', true); }
   else v.innerHTML = viewHoje();
   document.getElementById('title').textContent = t;
@@ -707,14 +877,18 @@ function viewHoje(){
     : `<div class="tasks"><div class="empty"><b>Nada anotado ainda</b>Anote o que precisa fazer hoje.</div></div>`;
   const recado = RECADOS[difDias('2026-01-01', k) % RECADOS.length];
 
+  const jt = M.nos ? juntos() : null;
   const stats = [];
   if (M.ac) stats.push(`<button class="stat" onclick="ir('cartela')"><b>${seq}</b><span>${seq===1?'dia seguido':'dias seguidos'} sem esquecer</span></button>`);
   if (M.tarefas) stats.push(`<button class="stat" onclick="ir('lista','dia')"><b>${feitas}/${dia.length}</b><span>tarefas de hoje</span></button>`);
   return `
     <div class="hello">${saud}, ${esc(S.name)}</div>
     <div class="date">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</div>
+    ${jt && !jt.festa ? `<button class="together" onclick="ir('nos')">💞 ${jt.dias} dias com o Rorô</button>` : ''}
+    ${jt && jt.festa ? `<div class="party"><b>${jt.festa==='ano' ? `Feliz ${jt.anos}º aniversário de namoro!` : `Feliz mêsversário de ${jt.totalMeses} ${jt.totalMeses===1?'mês':'meses'}!`}</b><span>te amo, seu Rorô</span></div>` : ''}
     ${M.ac ? `<div class="foil">${hero}<svg class="lily" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50 L58 6 A44 44 0 1 1 42 6 Z" fill="#4FAF6E"/><path d="M50 50 L58 6 A44 44 0 1 1 42 6 Z" fill="none" stroke="#2F8F57" stroke-width="2"/><g stroke="#2F8F57" stroke-width="1.6" opacity=".55"><path d="M50 50 L20 20M50 50 L10 55M50 50 L25 85M50 50 L60 93M50 50 L88 75M50 50 L90 35"/></g></svg></div>${alerta}` : ''}
     ${M.ciclo ? cartaoCiclo() : ''}
+    ${M.agua ? cartaoAgua() : ''}
     ${stats.length ? `<div class="stats" style="${stats.length===1?'grid-template-columns:1fr':''}">${stats.join('')}</div>` : ''}
     ${M.tarefas ? `<div class="sec"><h3>Meu dia</h3><button onclick="ir('lista','dia')">${dia.length ? 'Ver lista' : 'Adicionar'}</button></div>${lista}` : ''}
     <div class="note">
@@ -789,7 +963,7 @@ function viewCartela(){
 
 /* ---------- formulário (primeiro uso e ajustes) ---------- */
 function montarForm(alvo, ajustes){
-  const s = S || { name:'', time:'21:00', active:21, pause:7, modules:{ac:true,ciclo:true,tarefas:true}, cycleLen:28, periodLen:5 };
+  const s = S || { name:'', time:'21:00', active:21, pause:7, modules:{ac:true,ciclo:true,tarefas:true,nos:true,agua:true}, cycleLen:28, periodLen:5 };
   const M = s.modules;
   const tipo = `${s.active}-${s.pause}`;
   const preset = ['21-7','24-4','28-0'].includes(tipo) ? tipo : 'custom';
@@ -801,6 +975,8 @@ function montarForm(alvo, ajustes){
       ${mod('mAc','💊','Lembrete do AC','Marca o comprimido do dia e avisa no horário', M.ac)}
       ${mod('mCiclo','🩸','Ciclo e sintomas','Menstruação, TPM, humor e previsões', M.ciclo)}
       ${mod('mTar','✅','Tarefas','Listas pra anotar e dar check', M.tarefas)}
+      ${mod('mNos','💞','Nós dois','Tempo juntos e cartinhas do Rorô', M.nos !== false)}
+      ${mod('mAgua','💧','Água','Marca os copos que bebeu no dia', M.agua !== false)}
     </div>
     <div class="form">
       <label for="fName">Seu nome</label>
@@ -838,6 +1014,15 @@ function montarForm(alvo, ajustes){
         <div class="hint">Não sabe? Deixe 28 e 5. O app aprende com o que você registrar.</div>
       </div>
     </div>
+    <div id="secNos">
+      <div class="fsec">Nós dois</div>
+      <div class="form">
+        <label for="fTog">Juntos desde</label>
+        <input id="fTog" type="date" value="${s.together || ''}" max="${hojeK()}">
+        <label for="fZap">WhatsApp do Rorô</label>
+        <input id="fZap" type="tel" inputmode="tel" value="${esc(s.boyPhone || '')}" placeholder="(11) 91234-5678">
+      </div>
+    </div>
     <button class="btn pri" onclick="salvar()">${ajustes ? 'Salvar ajustes' : 'Começar'}</button>
     ${ajustes ? `<button class="btn sec2 ${M.ac?'':'hide'}" onclick="baixarAlarme()">⏰ Ativar alarme do AC</button>
       <button class="btn dng" onclick="apagarTudo()">Apagar histórico da cartela</button>` : ''}`;
@@ -850,6 +1035,7 @@ function modsMudou(){
   const ac = document.getElementById('mAc').checked, ci = document.getElementById('mCiclo').checked;
   document.getElementById('secAc').classList.toggle('hide', !ac);
   document.getElementById('secCiclo').classList.toggle('hide', !ci || ac);
+  document.getElementById('secNos').classList.toggle('hide', !document.getElementById('mNos').checked);
 }
 
 function ciclosForm(){
@@ -870,8 +1056,9 @@ function montarHoje(sel){
 }
 function salvar(){
   const modules = { ac: document.getElementById('mAc').checked, ciclo: document.getElementById('mCiclo').checked,
-    tarefas: document.getElementById('mTar').checked };
-  if (!modules.ac && !modules.ciclo && !modules.tarefas){ toast('Escolha pelo menos uma opção'); return; }
+    tarefas: document.getElementById('mTar').checked, nos: document.getElementById('mNos').checked,
+    agua: document.getElementById('mAgua').checked };
+  if (!Object.values(modules).some(Boolean)){ toast('Escolha pelo menos uma opção'); return; }
   const novo = !(S && S.setup);
   S = S || { taken:{}, tasks:[], log:{}, since: hojeK() };
   S.name = document.getElementById('fName').value.trim() || 'Day';
@@ -885,6 +1072,10 @@ function salvar(){
     S.lastPeriod = document.getElementById('fLast').value || S.lastPeriod || null;
     S.cycleLen = Math.min(45, Math.max(18, +document.getElementById('fCycle').value || 28));
     S.periodLen = Math.min(10, Math.max(1, +document.getElementById('fPer').value || 5));
+  }
+  if (modules.nos){
+    S.together = document.getElementById('fTog').value || S.together || null;
+    S.boyPhone = document.getElementById('fZap').value.trim();
   }
   S.setup = true; migrar(); gravar();
   if (novo){ abrirApp(); } else { toast('Ajustes salvos'); ir('hoje'); }
