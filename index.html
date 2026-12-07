@@ -581,7 +581,7 @@ const EMOJIS = ['📚','🏠','🛒','💼','💪','✈️','🎁','🐾','💅'
    Só "dayane" e "teste" podem se cadastrar (o servidor confere).
    A senha nunca sai do celular: o app manda só uma chave derivada dela,
    e o backup vai criptografado com outra chave que só ela tem. */
-const API = 'API_URL_AQUI';
+const API = 'https://day-api.rodrigo-cruz2009.workers.dev';
 const PERMITIDOS = { dayane: 'Day', teste: 'Teste' };
 const LS = {
   get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
